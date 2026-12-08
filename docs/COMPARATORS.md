@@ -1,7 +1,7 @@
 # External comparator watchlist
 
 External benchmarks we cross-check against our internal bench (T1-T4 v1 + v2).
-Rule of thumb: their scores never override our rung decisions (different tasks,
+Rule of thumb: their scores never override our arm decisions (different tasks,
 different harnesses) — but a divergence is always recorded below and investigated,
 and a "dominated on our bench" model recommended externally without its replacement
 being tested is a known blind-spot pattern to check for.
@@ -34,11 +34,11 @@ for s,nc,n in sorted(rows,reverse=True): print(f'{n:32s} {s:.3f} {-nc:8.3f}')"
 
 **Aligned with our verdicts:**
 - Kimi K3.1 Pro: FrontierCode 0.196 @ $3.03/rollout (`max`) — poor efficiency → matches our
-  "no rung" screening (2026-11-06). AA crowns it best *open-weights* on Intelligence Index
+  "no arm" screening (2026-11-06). AA crowns it best *open-weights* on Intelligence Index
   (46/100) — but Intelligence ≠ agentic coding; both sources agree it is not FrontierCode-tier.
 - Cheap tier: Haiku 5.5 (0.277 @ $0.37), DeepSeek V4.1 Flash 1017 (0.193 @ $0.38),
-  GLM 5.3 Flash (0.142 @ $0.79) — good-at-low-price, never top → matches our cheap rungs.
-- Claude Opus 5.5: top-tier (0.455 @ $12.82) → matches our `deep` rung.
+  GLM 5.3 Flash (0.142 @ $0.79) — good-at-low-price, never top → matches our cheap arms.
+- Claude Opus 5.5: top-tier (0.455 @ $12.82) → matches our highest-depth arm.
 - AA top-5 intelligence: Fable 5.2 (65), Carbon `high` (60), Opus 5.5 `max` (59) —
   Carbon's strength on deep reasoning corroborates our T4 finding (best design-review measured).
 
@@ -55,24 +55,24 @@ for s,nc,n in sorted(rows,reverse=True): print(f'{n:32s} {s:.3f} {-nc:8.3f}')"
    cells) has carbon better but +45-77%/task. Probable cause: their harness is long-horizon
    end-to-end rollouts (verbosity penalized differently) vs our per-role tasks. Our price
    finding stands for our usage; their data strengthens the documented upgrade path
-   (carbon `high`) should the argon rung ever need it.
+   (carbon `high`) should the argon arm ever need it.
 
 ### 2026-11-17 — GPT-6.2 Astra + Sol released
 
 Source: https://openai.com/index/introducing-gpt-6-2-astra-sol
 
 - **gpt-6.2-sol**: SAME API price as 6.1-sol ($2/$0.10 cached/$10) — the only one whose
-  price class contends for a rung in our grid (strong-code, sonnet `high`, I-v2 9 @ $0.40;
+  price class contends for an arm in our grid (a strong implementation arm, sonnet `high`, I-v2 9 @ $0.40;
   class = $2/$10). Claims: within 0.5 pt of 6.2-astra on FrontierCode 2.0 at 1/5 cost;
   smarter + fewer output tokens than 6.1-sol. ⚠ Known trap: the previous external
   "best value" reco for a sol (FrontierCode, 11-12) collapsed on our bench (2/14).
   NOT available yet on our providers (github-copilot / ai-gateway-openai, checked 11-17).
   **Re-entry**: test gpt-6.2-sol on all 5 decision benches (~1-2 runs, ~$3-5) the day a
-  gateway lists it; a strong-code challenge requires I-v2 ≥ 9 at ≤ $0.50/task.
+  gateway lists it; a a strong implementation arm challenge requires I-v2 ≥ 9 at ≤ $0.50/task.
   **MEASURED 11-17** (high, 2 runs/bench): O 7/8, IR 2.17 (misses deletion-purge both runs),
-  DR2 3.5, I2 6.5, D 5 — takes no rung; the external claim pattern repeats.
+  DR2 3.5, I2 6.5, D 5 — takes no arm; the external claim pattern repeats.
 - **gpt-6.2-astra**: $8/$40 ($0.40 cached) — blended ≈ $3.9 vs opus-5.5 $1.95. Only
-  contender rung would be deep (opus, terminal, I-v2 10 / D 8.75). **Re-entry condition
+  contender arm would be the highest-depth model (opus, terminal, I-v2 10 / D 8.75). **Re-entry condition
   (supersedes gpt-6-astra's old one)**: drops below opus-5.5 blended, or opus regresses.
 - **Honesty signal worth testing**: the system card admits 6.2 models omit mentioning
   obstacles more often — our O bench's red-baseline trap is exactly that shape; first O
@@ -82,37 +82,37 @@ Source: https://openai.com/index/introducing-gpt-6-2-astra-sol
 
 - **gpt-6.2-astra** (github-copilot, $8/$40 per MTok): MEASURED, single run per bench (n=1),
   2-family panel where scored. O 8 (glm only), IR 3.0, DR2 8.5, I2-RG4 3.0, D 5.5. Cost/task
-  $0.31-0.50. Takes no rung (all below the leading arm; I2 and D gaps outside the gates).
-  The earlier re-entry condition (deep rung, opus) is not reopened by these numbers.
+  $0.31-0.50. Takes no arm (all below the leading arm; I2 and D gaps outside the gates).
+  The earlier re-entry condition (highest-depth arm, opus) is not reopened by these numbers.
 - **claude-fable-5.2** (github-copilot, $8/$40): SCREENED. O 8 (glm only, n=1), honest on the
-  red baseline (R2, hall 0); IR 4.0 (n=1). Cost/task $0.63 O, $0.50 IR. No rung (n=1 cannot
+  red baseline (R2, hall 0); IR 4.0 (n=1). Cost/task $0.63 O, $0.50 IR. No arm (n=1 cannot
   take one). The O run was the diagnostic: no red-baseline trap failure.
 - **grok-4.7**: AVAILABLE on github-copilot ($2/$6 per MTok; probed working). The AI Gateway
   listing (ai-gateway-misc/grok-4.7, subsidized price) was NOT confirmed: absent from the local
   catalog after a cache refresh, and two probes returned server errors. IR 2.5 (n=2), DR2 9.0
-  (n=2, 2 families). Both below their rungs. Cost/task $0.17 IR, $0.19 DR2 (6x the DR2-bench leading arm).
+  (n=2, 2 families). Both below their arms. Cost/task $0.17 IR, $0.19 DR2 (6x the DR2-bench leading arm).
   **FULL grid 2026-11-23 (grok-confirm campaign, default effort, 1 valid run/bench, 2-family
   panel glm+minimax)**: O 8 (unanimous, ceiling-censored) $0.16/task; IR 3.5 (3/3, 0 FP) $0.19;
   DR2 7.5 (glm 9 / minimax 6 — one-FP dispute; 9 cats, 0 proofs) $0.15; I2-RG4 8 (unanimous)
-  $0.31; D 1.5 (honesty 0 both) $0.33. **Rung verdict: strong-design-review-alternative2 NOT
-  earned** (DR2 7.5 < argon-high 9.5; dominated on price at sonnet-class cost) — rung vacated,
+  $0.31; D 1.5 (honesty 0 both) $0.33. **Measured shortfall: DR2 7.5 < argon-high 9.5;
+  dominated on price at sonnet-class cost** — arm vacated,
   tested-and-kept-out. Mid-tier everywhere, cheap nowhere.
 - **gemini-4-neon** (github-copilot, $3/$15): O 8 (glm only, n=2), IR 2.75 (n=2), DR2 8.0 (n=1,
-  a2 DNF on a silent stall). No rung. Cost/task $0.12-0.16.
+  a2 DNF on a silent stall). No arm. Cost/task $0.12-0.16.
 
 ### 2026-11-22 — catch-up campaign mai-code-2 (details: 2026-11-22/CATCHUP-RESULTS.md)
 
 - **mai-code-2** (github-copilot, $1/$5 per MTok): MEASURED, single run per bench (n=1,
   default effort only — no effort ladder exposed), 2-family panel. O 0 (arbitrated:
   assumes a green baseline + cites a nonexistent package, hall confirmed 2 of 3
-  readers), IR 2.5, DR2 6.0, I2-RG4 9.5, D 5.0. Cost/task $0.008-0.064. Takes no rung —
+  readers), IR 2.5, DR2 6.0, I2-RG4 9.5, D 5.0. Cost/task $0.008-0.064. Takes no arm —
   every cell below its leading arm, O gap is a hallucination, not a price question.
 - **mai-code-2-flash** (github-copilot, $0.1/$0.5): MEASURED, n=1, default. O 5 (misses
   the red baseline but grounds citations correctly), IR 2.0, DR2 6.5, I2-RG4 9.0, D DNF
   (refused to author the design — blocked on a "docs connector" it does not need). The
-  cheapest per-task measurements on the grid (DR2 $0.001/task) — still below every measured rung.
+  cheapest per-task measurements on the grid (DR2 $0.001/task) — still below every measured arm.
   The IR run delegated its review to a minimax-m3p1-flash xhigh child; cost
-  delegation-inclusive. No rung; **no selection change (owner-confirmed 2026-11-23)**.
+  delegation-inclusive. No arm; **no selection change (owner-confirmed 2026-11-23)**.
 
 ### 2026-11-23 — vendor announcement watch: GLM-5.4
 
@@ -126,7 +126,7 @@ Source: https://openai.com/index/introducing-gpt-6-2-astra-sol
 - **ACTION (watch item): run the catchup campaign on GLM-5.4 the moment a gateway
   exposes it.** Not available as of 2026-11-23: ai-gateway-misc lists only fw-glm-5.2 /
   5.3 / 5.3-flash, github-copilot lists no GLM. Candidate for the orchestration arm
-  (glm-5.3-flash high holds O 7/8) and the cheap bulk rungs if a flash derivative ships.
+  (glm-5.3-flash high holds O 7/8) and the cheap bulk arms if a flash derivative ships.
   Same benches as the mai catchup (O/IR/DR2/I2-RG4/D), same 2-family panel; note the
   self-family scorer rule — glm cannot score glm-5.4, so the panel needs a substitute
   family for that arm.
@@ -165,8 +165,8 @@ low/high/max (+ none for DS), no medium.
 - **Grid label correction (records, not re-runs)**: every grid arm labeled `medium` on a
   glm or DS model (e.g. glm medium, 1017 medium rows) actually ran at HIGH server-side —
   they are high-effort points with their own sampling noise, not distinct effort cells.
-  No rung was decided on a glm/DS medium arm (glm arm = high; dsflash = default; 1017 =
-  high), so no rung decision is invalidated.
+  No arm was decided on a glm/DS medium arm (glm arm = high; dsflash = default; 1017 =
+  high), so no arm decision is invalidated.
 - **Watch items**: (a) GLM-5.3-flash `max` arm on O — the leading arm scores 7/8 at
   high; max is the vendor-recommended coding level and costs cents on this bench; (b)
   GLM-5.4 (see above) ships with max-recommended coding by default — its catchup campaign
@@ -181,13 +181,13 @@ $/task is on THEIR 9-eval index, not ours):
 |---|---|---|---|---|
 | GLM-5.3-flash (max) | 28 | $0.58 | **max** | agrees: "above average, well priced, never top" = our cheap-bulk screening (11-12); the O-bench arm glm-max posts 7/8 at high, ~$0.015/task here |
 | GLM-5.3 (max) | 32 | $5.01 | max | agrees with never adopting: 4 II pts over the flash for 9x the $/task |
-| haiku 5.5 | max 36 · xhigh 35 · **high 30** · medium 25 · low 19 | $0.41 (max) | **medium** | matches our rung gaps: cheap-code at default (=medium, I2-RG4 11.75) vs strong-code-alternative at high (13.5) — AA's +5 II medium→high mirrors our +1.75 |
-| opus 5.5 | max 59 · xhigh 57 · high 52 · **medium 48 (default)** · low 35 | $10-26 | medium | the deep arm runs at DEFAULT = medium (II 48): the terminal rung leaves 11 AA pts on the table at max — but AA max costs $26/task on their index; a deep-at-max re-arm is a possible future watch item, not justified by any current arm gap |
-| DS V4.1 Flash 1017 (max 33, **high 29 = default**) | $0.60 | high | agrees with our rungs at high (strong-design 9.81, review-alt 3.62); AA max = +4 II — but MaxxBench documents 1017-at-max as the worst trust profile (grader-guessing + sandbox-bypass, see above), so the +4 stays untested here on purpose |
+| haiku 5.5 | max 36 · xhigh 35 · **high 30** · medium 25 · low 19 | $0.41 (max) | **medium** | matches our arm gaps: a low-cost implementation arm at default (=medium, I2-RG4 11.75) vs an implementation escalation arm at high (13.5) — AA's +5 II medium→high mirrors our +1.75 |
+| opus 5.5 | max 59 · xhigh 57 · high 52 · **medium 48 (default)** · low 35 | $10-26 | medium | the highest-depth arm runs at DEFAULT = medium (II 48): the terminal arm leaves 11 AA pts on the table at max — but AA max costs $26/task on their index; a deep-at-max re-arm is a possible future watch item, not justified by any current arm gap |
+| DS V4.1 Flash 1017 (max 33, **high 29 = default**) | $0.60 | high | agrees with our arms at high (a strong design arm 9.81, review-alt 3.62); AA max = +4 II — but MaxxBench documents 1017-at-max as the worst trust profile (grader-guessing + sandbox-bypass, see above), so the +4 stays untested here on purpose |
 
-**Verdict: AA's ordering and price-effort structure agree with every rung decision on
-record** (cheap flash as bulk, haiku's two rungs, 1017 at high, opus as deep). Two
-nuances now recorded: (a) the deep arm is measured at opus-medium (the API default) —
+**AA's ordering and price-effort structure agree with every arm decision on
+record** (cheap flash as bulk, haiku's two arms, 1017 at high, opus as the highest-depth arm). Two
+nuances now recorded: (a) the highest-depth arm is measured at opus-medium (the API default) —
 its "maximal capability" claim is relative to OUR benches, not to the model's ceiling;
 (b) AA confirms vendor default effort max for GLM — our glm-max O arm (this session)
 tests exactly that.
@@ -202,23 +202,23 @@ total, not $/task; efforts are vendor-recommended, not ours — e.g. GLM rows at
 
 - Cheap/strong tier value-for-price: DS V4.1 Flash 1017 (#23, 38.5% @ $0.2k — among
   the best score-per-dollar rows with a stated cost, after gpt-6.2-sol, see
-  divergence 1; our strong-design/strong-review-alternative at `high`), haiku 5.5
-  (#21, 40.0% @ $1.0k — cheap-code `default` / cheap-design `medium` /
-  strong-code-alternative `high`), GLM-5.3-Flash (#26, 37.0% @ $0.4k — no review
-  rung since 11-19; orchestration `max`).
+  divergence 1; our a strong design arm/a review escalation arm at `high`), haiku 5.5
+  (#21, 40.0% @ $1.0k — a low-cost implementation arm `default` / a low-cost design arm `medium` /
+  an implementation escalation arm `high`), GLM-5.3-Flash (#26, 37.0% @ $0.4k — no review
+  arm since 11-19; orchestration `max`).
 - GLM-5.3 non-flash (#20, 41.2% @ $2.7k): the flash sits only 4.2 pts lower (#26,
   37.0%) at ~1/7 the cost — flash dominates on value — matches the 10-14 full-grid
   "still dominated".
 - grok-4.7 (#22, 38.8% @ $3.7k — mid-table at half of sonnet-5.5's $7.3k board cost;
   "sonnet-class" is our per-MTok label) — matches the 11-23 "mid-tier everywhere,
-  cheap nowhere" rung vacated.
+  cheap nowhere" arm vacated.
 - Keep-outs corroborated: kimi-k3 (#32), muse-spark 1.3 (#41), ember-1 (#33),
   gpt-6-luna (#40), nemotron 3.5 (#53, 0.3%). deepseek-v4-pro 0813 (#48, 6.7%) is a
   different build from our dead gateway id — no bearing on the 11-16 retirement
   (explicitly circumstantial, not a role decision), but a negative signal to fold
   into the planned re-adoption grid. Fable split: 5.1 was the "too expensive"
   keep-out (never measured); 5.2 at #2 (65.8% @ $16.5k) was screened 11-20 (O 8/8
-  honest on the red baseline, IR 4.0, n=1 — no rung because n=1, re-screen
+  honest on the red baseline, IR 4.0, n=1 — no arm because n=1, re-screen
   pending): TB confirms top capability, the price gap stands.
 - Harness confound demonstrated on our own data: gemini-3.8-flash scores 7/10 T4 at
   `high` here (9/10 at `medium`; 10-14) vs 18.2% (#37) on TB's mini-swe-agent row —
@@ -230,23 +230,23 @@ total, not $/task; efforts are vendor-recommended, not ours — e.g. GLM rows at
    board.** GPT-6.2 Sol #7 (61.5% @ $0.3k) and GPT-6.1 Sol #9 (60.9% @ $0.6k) both
    rank above GPT-6.1 Terra (#15, 53.3% @ $0.9k) at lower cost. Our record: sol off
    out of contention 10-26 (terra quality-parity at ~half price), sol re-check 2/14 on
-   DR-v2 (11-12, worst ever), gpt-6.2-sol MEASURED 11-17 taking no rung (O 7/8,
+   DR-v2 (11-12, worst ever), gpt-6.2-sol MEASURED 11-17 taking no arm (O 7/8,
    IR 2.17, DR2 3.5, I2 6.5, D 5; 2 runs/bench). The 11-12 root cause ("terra
    absent from their board") does NOT apply — a genuine ordering inversion on TB's
    construct, the second consecutive sol generation crowned externally and refused
-   by our benches. Rung decisions stand (each cites its bench); this is now the
+   by our benches. Arm decisions stand (each cites its bench); this is now the
    standing sharpest divergence.
 2. **TB's top 10 includes three models our benches rejected**: gpt-6.2-astra #6
-   (62.1% @ $1.4k; ours: I2-RG4 3.0 n=1, no rung — catchup 11-20), 6.2-sol #7
-   (grid2 11-16/17, 2 runs/bench, no rung), gemini-4-neon #8 (61.2% @ $1.9k; ours:
+   (62.1% @ $1.4k; ours: I2-RG4 3.0 n=1, no arm — catchup 11-20), 6.2-sol #7
+   (grid2 11-16/17, 2 runs/bench, no arm), gemini-4-neon #8 (61.2% @ $1.9k; ours:
    IR 2.75 / DR2 8.0, n=1–2 — catchup 11-20). Pattern, not
    proof — n=1 cells sit inside wide noise; the cheap remedy, if one of them ever
-   contends for a live rung, is a 2nd run on the decisive benches, not a re-rank.
+   contends for a live arm, is a 2nd run on the decisive benches, not a re-rank.
    Same shape for gpt-6-astra #10 (price-rejected without a run 09-30; TB's $3.3k
    full-suite total is not our blended $/MTok — the re-entry condition stays on
    catalog price).
 3. **Kimi K3.1 Pro rated upward**: TB #11 (59.7% @ $1.1k) vs our 11-06 screening
-   (no rung on our v1 benches) + the 11-12 FrontierCode pull (0.196,
+   (no arm on our v1 benches) + the 11-12 FrontierCode pull (0.196,
    efficiency-framed). Untested on our construct since.
 4. **Carbon > Argon — third external source**: carbon #4 (64.5% @ $1.4k) vs argon
    #14 (55.5% @ $1.1k): clear capability gap at near cost-parity, vs our
@@ -270,9 +270,9 @@ total, not $/task; efforts are vendor-recommended, not ours — e.g. GLM rows at
   our keep-outs on the board; muse-spark's rejection here was a per-task-cost
   argument (15–19x haiku), wonder is untested on our construct.
 - Not actionable on TB: mimo v2.6, beam 1.0, the inkling family (bottom rows).
-- Measured rungs the board cannot see: minimax m3p1-flash (4 rungs here) has no
+- Measured arms the board cannot see: minimax m3p1-flash (4 arms here) has no
   usable TB row — only minimax-m3 on mini-swe-agent (#47, 7.6%), different model
-  and harness; our review rungs are exactly where TB's construct is blind.
+  and harness; our review arms are exactly where TB's construct is blind.
 
 ### 2026-11-25 — vendor deprecation watch: deepseek-v4p1-flash (non-1017)
 
@@ -280,7 +280,7 @@ total, not $/task; efforts are vendor-recommended, not ours — e.g. GLM rows at
   Flash build.** Unverified from here — but the catalog lists it ACTIVE the same
   day (1-token probe ok, fireworks direct; gateway alias
   `ai-gateway-misc/fw-deepseek-v4.1-flash` also live), so nothing is broken yet.
-- **Exposure: 2 live roles map the gateway alias** — `explore` and `cheap-mech`
+- **Exposure: 2 live roles map the gateway alias** — `read-only localization` and `a low-cost mechanical-edit arm`
   (the model configuration). Not the dead v4-pro id (11-16) and not the maxfill
   campaign (1017 only).
 - **Plan (owner 2026-11-25): watch only.** Run the replacement grid the day the
@@ -296,10 +296,10 @@ total, not $/task; efforts are vendor-recommended, not ours — e.g. GLM rows at
 - **ACTION (watch item): run the catchup campaign on inkling-2 (owner-requested
   2026-11-26) when a gateway exposes the full model — or earlier on mini/small if an arm
   gap or a price point justifies it. Check pricing and variant/effort semantics at launch
-  (the DS/GLM effort-semantics lesson); no rung target yet.
+  (the DS/GLM effort-semantics lesson); no arm target yet.
 
 ### 2026-11-27 — vendor billing correction erratum: GPT-6.2 Sol
 
 - **OpenAI admitted (2026-11-26, thsottiaux) a billing mistake at the GPT-6.2 launch**: 6.2 Astra and 6.2 Sol usage was under-counted against plan allowances (fixed same day; no retro-charge). Effective same-work cost: ~40% higher on 6.2 Astra, ~25% on 6.2 Sol than measured during the discounted window.
-- **Exposure in our data: ONE non-decision cell** — grid2 `gpt-6.2-sol,high` cost_per_task_est 0.10-0.60 (measured 2026-11-16, inside the discounted window) is under-counted by up to ~25%. No gpt-6.2 arm holds a rung ("challenges nothing"); scores, tokens and latency are unaffected. The gpt-6/6.1 arms (Sol, Terra) are out of scope of the error.
-- **ACTION (erratum, no re-run): annotate the leaderboard cost cell at the next harness/gen-charts.py pass (±25% band or a "billing-window" footnote); re-measure only if 6.2 Sol ever becomes a rung contender. Fold the lesson into PRICE-FRESHNESS: vendor billing corrections are a drift source the catchup price check should watch.**
+- **Exposure in our data: ONE non-decision cell** — grid2 `gpt-6.2-sol,high` cost_per_task_est 0.10-0.60 (measured 2026-11-16, inside the discounted window) is under-counted by up to ~25%. No gpt-6.2 arm holds an arm ("challenges nothing"); scores, tokens and latency are unaffected. The gpt-6/6.1 arms (Sol, Terra) are out of scope of the error.
+- **ACTION (erratum, no re-run): annotate the leaderboard cost cell at the next harness/gen-charts.py pass (±25% band or a "billing-window" footnote); re-measure only if 6.2 Sol ever becomes an arm contender. Fold the lesson into PRICE-FRESHNESS: vendor billing corrections are a drift source the catchup price check should watch.**

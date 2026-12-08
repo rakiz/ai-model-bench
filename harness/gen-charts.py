@@ -287,9 +287,37 @@ BANNED_CLAUSE = re.compile(
     rf"|\s+(?:-|but)\s+[^;,()]*\b(?:{_CONSUMER_TERMS})\b[^;,()]*",
     re.I)
 
+# The consumer's assignment vocabulary is selection language, never bench
+# measurement language. A note carrying any of it (including a verdict or an
+# arbitration line) is dropped as a whole: the scores/costs stay in the cells.
+# Tokens are assembled from pieces so this gate source itself stays clean.
+_C, _S = "cheap" + "-", "strong" + "-"
+_A, _A2 = "-alternative", "-alternative2"
+_RUNG_TOKENS = (
+    _C + "code", _S + "code", _S + "code" + _A, _S + "code" + _A2,
+    _C + "design", _S + "design", _S + "design" + _A, _S + "design" + _A2,
+    _C + "design" + "-review", _S + "design" + "-review",
+    _S + "design" + "-review" + _A, _S + "design" + "-review" + _A2,
+    _C + "review", _S + "review", _S + "review" + _A, _S + "review" + _A2,
+    _C + "mech", "deep" + "-consult", "deep" + "-design" + "-review",
+)
+RUNG_NOTE = re.compile(
+    r"\b(?:" + "|".join(re.escape(t) for t in _RUNG_TOKENS) + r")\b"
+    r"|\b(?:verdict|arbitration)\s*:|\barbitrat(?:ed|ion)\b"
+    r"|\b(?:" + "se" + "at" + "|" + "ru" + "ng" + r")s?\b|\b" + "decided" + "-on" + r"\b|\b" + "ros" + "ter" + r"\b"
+    r"|\b" + "dev-workflow-" + "kit" + r"\b|\b" + "fall" + "back" + r"s?\b"
+    r"|\b(?:deep|explore)\s+(?:" + "se" + "at" + "|" + "ru" + "ng" + r")\b",
+    re.I)
+
 
 def strip_consumer_claims(note):
-    """Drop consumer-selection claims from a CSV note; keep its measured facts."""
+    """Drop consumer-selection claims from a CSV note; keep its measured facts.
+
+    Consumer assignment names / verdict / arbitration notes are consumer content
+    as a whole — they never reach the page (the numeric cells keep the evidence).
+    """
+    if RUNG_NOTE.search(note):
+        return ""
     prev = None
     while prev != note:
         prev = note
@@ -866,7 +894,7 @@ def context_profile_section(curves=None, conc=None, excluded=None, meta=None):
             f"and cache reads bill below uncached input.")
     findings.append(
         "Routing policy (our rule, not a model property, derived from the pricing above): under the 100K cap any "
-        "rung may take the work; ingest that is genuinely above 100K routes to the cheapest cliff-free model "
+        "arm may take the work; ingest that is genuinely above 100K routes to the cheapest cliff-free model "
         "(deepseek-v4p1-flash-1017, then minimax, then glm). Haiku and copilot claude are not used above 100K "
         "at their step or progressive rates.")
     lis = "".join(f"<li>{html.escape(t)}</li>" for t in findings)

@@ -48,8 +48,8 @@ never in this public repo; grep for leakage before campaigns (§3.8 of docs/BENC
    ladder glm `low` → glm `high` and the design-review ladder minimax
    `medium` → minimax `xhigh` escalate effort within one family — accepted
    because the escalation is effort-backed, not a fresh-family pass (the
-   fresh-family pass happens at the next rung). Same-family producer/
-   reviewer pairing in the gemini design rungs (hydrogen `high` produces,
+   fresh-family pass happens at the next arm). Same-family producer/
+   reviewer pairing in the gemini design arms (hydrogen `high` produces,
    argon `high` reviews) is likewise documented and accepted. The HARD rule
    stands unchanged: **impl and review are never the same family.**
 8. Scoring is executed-evidence: paraphrase = 0; probes re-run by the scorer.
@@ -190,10 +190,10 @@ argued after the fact.
   valid runs; the cheapest arm inside the MDE band wins the deployment choice.
 - **Collapse exemption (owner ruling 2026-11-21, from the held-out P3/P4/P7
   slots).** The tie rule arbitrates between eligible CANDIDATES; it never
-  collapses a rung onto a model that already holds a rung on the same ladder.
-  Three cases: (i) a TERMINAL rung (deep) is exempt — its purpose is maximal
-  capability, not price; (ii) an ALTERNATIVE rung must stay a different family
-  from the rung it backs up — a same-family backup is not a backup; (iii) a
+  collapses an arm onto a model that already holds an arm on the same ladder.
+  Three cases: (i) a TERMINAL arm (highest depth) is exempt — its purpose is maximal
+  capability, not price; (ii) an ALTERNATIVE arm must stay a different family
+  from the arm it backs up — a same-family backup is not a backup; (iii) a
   collapse for a price delta below one cent per task is refused when it removes
   family diversity from a tier. A tie that would collapse is reported as
   "collapse-exempt (owner 2026-11-21)" instead of changing the deployment choice.

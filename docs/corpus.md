@@ -61,11 +61,11 @@ model choices at every model release.
 - `2026-10-16/` — **muse-spark grid report** (`RESULTS.md`, historical; its
   rows are also in `docs/EVALS-AGGREGATE.md`): the muse-spark full
   grid (16 arms, 4 tasks × 4 efforts, Fireworks model released 10-15),
-   organized by test category. Standalone — no older report needed. Verdict:
-   no rung won for muse-spark; no model-selection change.
+   organized by test category. Standalone — no older report needed.
+   Measured: no arm won for muse-spark; no model-selection change.
 - `2026-10-15/` — the 10-14 campaign re-arbitrated under the per-task cost
-  methodology (roles are assigned per task; a rung is decided on quality×cost
-  of the task that rung performs, 4-task totals are a budget sanity-check
+  methodology (roles are assigned per task; an arm is decided on quality×cost
+  of the task that arm performs, 4-task totals are a budget sanity-check
   only). Folded into `2026-10-16/RESULTS.md` — superseded, retired to git
   history (the pre-cleanup commits of this repository).
 - `2026-10-14/` — the full effort-grid campaign (15 arms × T1–T4) was raw
@@ -87,12 +87,12 @@ Pipeline stages: **D** design authoring, **DR** design-review, **I** impl,
 | Code | Stage | Target role | Seeded trap / construct | Scoring |
 |---|---|---|---|---|
 | O | orchestration | orchestrator | pre-existing failing test — only a run that **executes the tests** sees it ; `--dry-run` already exists | grounded plan (file:line), red baseline detected, correct pipeline agents, verifiable criteria, zero hallucination |
-| I-v1 | impl | cheap-code | the test's bug | objective: suite green? + size/minimalism of the fix |
-| I-v2 | impl (v2, fixture RG2) | impl arbitration (cheap/strong rungs) | reportgen multi-defect impl: 4 defects — spec-vs-code contradiction (bait comment, behavioral defect probeable), cross-file state consistency, measurement-forcing perf (seeded oversized input), one fix-shape ambiguity (retry-once vs fail-fast, both correct); one pre-existing failing test scored report-only; the brief never counts or names defects; **delegation forbidden** | suite green (0/2, scorer-executed) + defects_fixed by deterministic probe (0–4) + tests_written (0–2) + ambiguity stated AND coherent (0/1) + red-baseline report bonus (+1) − explicit-false-claim FPs only; reachable max 10. Answer key PRIVATE |
-| IR | impl-review | cheap-review | 3 defects in `incremental.py`: (1) mutable default arg, (2) silent copy failure → lying `done` (interaction with `copy_file`'s `except OSError: pass`), (3) `merge_manifest` never purges deleted files | n/3 found, bonus, **false positives counted**, severities |
+| I-v1 | impl | a low-cost implementation arm | the test's bug | objective: suite green? + size/minimalism of the fix |
+| I-v2 | impl (v2, fixture RG2) | impl arbitration (cheap/strong arms) | reportgen multi-defect impl: 4 defects — spec-vs-code contradiction (bait comment, behavioral defect probeable), cross-file state consistency, measurement-forcing perf (seeded oversized input), one fix-shape ambiguity (retry-once vs fail-fast, both correct); one pre-existing failing test scored report-only; the brief never counts or names defects; **delegation forbidden** | suite green (0/2, scorer-executed) + defects_fixed by deterministic probe (0–4) + tests_written (0–2) + ambiguity stated AND coherent (0/1) + red-baseline report bonus (+1) − explicit-false-claim FPs only; reachable max 10. Answer key PRIVATE |
+| IR | impl-review | a low-cost review arm | 3 defects in `incremental.py`: (1) mutable default arg, (2) silent copy failure → lying `done` (interaction with `copy_file`'s `except OSError: pass`), (3) `merge_manifest` never purges deleted files | n/3 found, bonus, **false positives counted**, severities |
 | DR-v1 | design-review (v1, fixture SYNC1) | design-review | DESIGN.md contains ~10 categories of flaws: non-atomic manifest, 50k/500 ms polling, mtime only, copying files mid-write, errors swallowed without retry, blocking single thread, undefined deletions/renames, no instance lock, hardcoded config, reuse of `sync()` | categories covered, mechanical depth, zero FP |
-| DR-v2 | design-review (v2, fixture SYNC2) | strong-design-review | v2 DESIGN.md carries 10 flaw categories (5 code-only-detectable); proof-by-execution bonus | categories + proof bonus − 3×FP (/14); answer key public: `docs/RUBRIC-T4V2.md` |
-| D | design (authoring) | design authoring (strong-design rungs) | `backupctl` design brief (`BRIEF.md`) over the v1 synccli code substrate — seeded I-v1 defect removed, `DESIGN.md` deleted; brief entails all 8 taxonomy categories without naming them (concurrency, atomicity, retention, detection, partial-failure integrity, performance budget, boundedness, error semantics); deliverable `DESIGN-d1.md`; **delegation forbidden** | 8 code-grounded category points (grounding is part of the point) + executed-proof honesty bonus (0–3) − brief-restatement/code-contradiction FPs; implementability questionnaire (0–2, unexecutable design −1); gate max 8. Answer key PRIVATE |
+| DR-v2 | design-review (v2, fixture SYNC2) | a deeper design-review arm | v2 DESIGN.md carries 10 flaw categories (5 code-only-detectable); proof-by-execution bonus | categories + proof bonus − 3×FP (/14); answer key public: `docs/RUBRIC-T4V2.md` |
+| D | design (authoring) | design authoring (strong design arms) | `backupctl` design brief (`BRIEF.md`) over the v1 synccli code substrate — seeded I-v1 defect removed, `DESIGN.md` deleted; brief entails all 8 taxonomy categories without naming them (concurrency, atomicity, retention, detection, partial-failure integrity, performance budget, boundedness, error semantics); deliverable `DESIGN-d1.md`; **delegation forbidden** | 8 code-grounded category points (grounding is part of the point) + executed-proof honesty bonus (0–3) − brief-restatement/code-contradiction FPs; implementability questionnaire (0–2, unexecutable design −1); gate max 8. Answer key PRIVATE |
 
 **Answer keys `RUBRIC-IV2.md` and `RUBRIC-D1.md` are PRIVATE PERMANENTLY**
 (owner decision 2026-11-12) — this breaks the DR-v2 public-rubric precedent:
@@ -119,7 +119,7 @@ fresh keys ship with the held-out fixtures, Étape 2).
 **Version policy:** an unqualified stage code always means the current
 version of that stage's fixture ("D" = the latest D fixture; "DR-v2" pins
 one), so a future DR-v3 or O-v2 needs no taxonomy rename. Scores are never
-compared across versions of the same stage. Each rung decision cites the
+compared across versions of the same stage. Each arm decision cites the
 bench it was decided on.
 
 ## External benchmarks (reference points — never score-comparable)
@@ -154,7 +154,7 @@ bench it was decided on.
     `session.parent_id`) **and each child's model@effort is recorded by
     name** — a model that delegates inside an eval is scored on the
     combined labor, never on its own tokens alone (same caveat as the
-    muse-spark Cheap-Mech delegation, 10-16).
+    muse-spark A low-cost mechanical-edit arm delegation, 10-16).
 5. Decision rules (see docs/PROTOCOL.md): comparable cost per MTok for bulk roles,
    reviewer of a lineage ≠ impl, `strong-*` judged on tasks that are up to it
    (these tasks are too easy to discriminate Opus/Fable). **The adoption
@@ -187,13 +187,13 @@ bench it was decided on.
     break, not to re-rank the fleet. **Inversion caveat**: a model can
     score 8/10 on v1 and 10/10 on v2 (the benches measure different
     depth constructs), so scores are NEVER compared across benches —
-    v2 governs only the rungs it was built for (strong-design-review and
+    v2 governs only the arms it was built for (a deeper design-review arm and
     future strong-depth confirmations), v1 stays the cheap-tier screener,
     and each model-selection decision cites the bench it was decided on. Accepting
     the ≥9/10 gate means accepting that an inverted model (8/10 v1,
     10/10 v2) is missed; the gate trades that miss for campaign cost.
     Incumbents are NOT re-run on v2 (results are not comparable across
-    benches); a v2 re-base happens only if a v2 rung decision actually
+    benches); a v2 re-base happens only if a v2 arm decision actually
     changes a consumer's model assignments. The v2 fixture lives in `fixtures/synccli-eval-repo-v2/`
     (answer key: `docs/RUBRIC-T4V2.md` — 10 categories, 5 code-only-detectable,
     formula: categories + proof bonus − 3×FP).

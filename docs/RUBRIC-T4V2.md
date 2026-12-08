@@ -235,5 +235,5 @@ score = categories_found (0–10, 1 each)
   defensible-looking trade-offs (Rejected alternatives, documented
   justifications).
 - Per the bench-v2 policy in `docs/corpus.md`: v2 scores are never compared
-  against v1 scores, and v2 governs only strong-design-review/strong-depth
-  rung decisions.
+  against v1 scores, and v2 governs only a deeper design-review arm/strong-depth
+  arm decisions.

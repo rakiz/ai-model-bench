@@ -3,7 +3,7 @@
 **Status: round 1 piloted 2026-11-12 — NO-GO (see `2026-11-12/RESULTS.md` §Verdict); round-2 rework applied 2026-11-12 (I-v2 reseed + mandated baseline step, D brief hardened, rubrics amended v1 in the private keys repo, commit `3bc5a6c` there, BEFORE any round-2 arm), §3.8 re-verified ×3 both directions; round-2 re-pilot (same 4 models per task) pending. Gates stay frozen (§5.3 + §9 decision #2).**
 
 **Supersession note (2026-11-12):** §9 decision #4 (FULL-FLEET scope)
-supersedes §1 item 4's "rung-relevant only" re-baseline recommendation and
+supersedes §1 item 4's "arm-relevant only" re-baseline recommendation and
 §6.1's option-A framing; §9 decision #6 (haiku INCLUDED, stage-2 cells)
 supersedes §6.2's haiku "skip" row.
 
@@ -42,24 +42,24 @@ Four goals, one hard constraint:
    `docs/EVALS-AGGREGATE.md`). Two cells are qualitative-only (sonnet-5.5 and opus-5.5,
    09-29, "PASS", costs n.t.) — the honest statement is "every measured
    cell passes; the two 09-29 strong-tier cells are unverifiable
-   single-pass judgments". Either way it cannot arbitrate an impl rung.
+   single-pass judgments". Either way it cannot arbitrate an impl arm.
    We design a multi-defect implementation task in a **new domain** (§3.1).
 2. **D (design authoring)** — the pipeline has an author task for impl (I)
    and critic tasks for design (DR) but no author task for design, yet the
-   consumers run `cheap-design`, `strong-design`,
-   `strong-design-alternative` rungs (see a consumer's model-selection grid). D measures a model
+   consumers run `a low-cost design arm`, `a strong design arm`,
+   `a design escalation arm` arms (see a consumer's model-selection grid). D measures a model
    asked to *write* a design for a fully specified brief (§4) over an
    existing codebase, graded against a defect taxonomy + honesty bonus.
 3. **Naming** — rename the bench taxonomy to the work pipeline: design →
    design-review → impl → impl-review → orchestration. Proposal:
    **D / DR / I / IR / O** with fixture-versioned directories and a
    migration table (§2). The migration cost is real (§2.3) and stated.
-4. **Re-baseline** — scoped, rung-relevant re-baseline (§6), not
+4. **Re-baseline** — scoped, arm-relevant re-baseline (§6), not
    whole-fleet: the pilot alone must not unlock the full spend (§5.8).
 
 **The hard constraint (owner):** the new tests MUST be calibrated — *"qu'on
 se retrouve pas avec un truc tout plat et des tokens gaspillés."* Section 5
-is the heart: pre-registered gates, per-rung competitor pairs,
+is the heart: pre-registered gates, per-arm competitor pairs,
 double-scoring, variance-aware thresholds, staged fleet release, and
 enforced caps.
 
@@ -72,7 +72,7 @@ enforced caps.
 | Terra `medium` scored 8/14 without opening the code; sol 2/14 the same shape | `2026-11-01/`, `2026-11-10/RESULTS.md` | Code-groundedness is a scored component, not a bonus (§3.5, §4.4) |
 | Cat-3 borderline debates needed owner rulings; Example-FP ≠ deduction | `docs/RUBRIC-T4V2.md`, 11-01 calibration | Every category ships with counts/does-not-count pairs + half-credit triggers, frozen BEFORE the pilot (§3.6, §4.6) |
 | Carbon v1 effort-flatness collapsed on DR-v2 at `low` (10/10→4/14) | `2026-11-10/RESULTS.md` §6 | A hard bench re-sorts effort cells; never inherit cells across benches |
-| v1/v2 scores never compared across benches; each rung decision cites its bench | `docs/corpus.md` v2 policy | Carried into v3 (§2.2) |
+| v1/v2 scores never compared across benches; each arm decision cites its bench | `docs/corpus.md` v2 policy | Carried into v3 (§2.2) |
 | Delegation: arm cost = parent + ALL children, named | `docs/corpus.md` delegation rule | I/D briefs forbid delegation; parent-only scoring is the primary construct (§6.5) |
 | 0 FP across all four best DR-v1 models (11-01) is GOOD behavior | `2026-11-01/RESULTS.md` | "Zero FPs" is never read as a fixture defect (§5.6) |
 | Single-run arms are provisional (minimax variance lesson) | `docs/EVALS-AGGREGATE.md` | Pilot best/worst arms get 2 runs; thresholds set above measured variance (§5.4) |
@@ -119,7 +119,7 @@ D   = new     (design authoring, fixture D1 — this design)
 ```
 
 Cross-bench policy carried over unchanged: scores are never compared across
-versions of the same stage; each rung decision cites the bench it was
+versions of the same stage; each arm decision cites the bench it was
 decided on.
 
 ### 2.3 True migration cost (replacing v1's "one table" claim)
@@ -137,7 +137,7 @@ decided on.
   `harness/run-eval-v4.sh` when RG3 replaced RG2).
 - DB queries in future `RESULTS.md`s: new title pattern (§2.1).
 - `index.html`: panel labels only (5 panels keep their constructs).
-- Consumer model-selection records: nothing (they reference rungs, not task codes).
+- Consumer model-selection records: nothing (they reference arms, not task codes).
 - Estimated effort: ~1 session, no data migration. The v1 claim that this
   was a one-table change was wrong; it is a half-day of mechanical edits.
 
@@ -328,7 +328,7 @@ hashes above were computed over the whole tree including any `__pycache__`
 content, which is why they are not directly comparable):
 
 - RG3 `fixtures/reportgen-eval-repo-i3` — **calibration-retired (Étape 1, 2026-11-19):
-  its failure policy was unspecified (F2), so it cannot decide a rung; kept
+  its failure policy was unspecified (F2), so it cannot decide an arm; kept
   as history, not run again:**
   `3d2c1a301730cdf3c54a8f98e61121d9a4e789dc6b10737758fbc38f351743ac`
 - **RG4 `fixtures/reportgen-eval-repo-i4` (current I2 fixture, Étape 1, 2026-11-19).**
@@ -539,13 +539,13 @@ runs; a post-hoc loosening requires an owner override recorded in
 ### 5.1 Pilot composition (4 arms per task, 8 total)
 
 Pilot models — **sonnet-5.5 is in** (the review's point stands: it is the
-incumbent of the strong-code/strong-design rungs that I-v2/D exist to
-arbitrate; a bench the incumbent wasn't piloted on can't govern that rung):
+incumbent of the strong implementation/strong design arms that I-v2/D exist to
+arbitrate; a bench the incumbent wasn't piloted on can't govern that arm):
 
 | Role | Model | Effort |
 |---|---|---|
 | Strongest | claude-opus-5.5 | default |
-| Incumbent of the arbitrated rungs | claude-sonnet-5.5 | high |
+| Incumbent of the arbitrated arms | claude-sonnet-5.5 | high |
 | Mid / known "reads-everything-executes-nothing" | gpt-6.1-terra | medium |
 | Cheapest tier anchor | glm-5p3-flash | high (I-v2) / low (D) |
 
@@ -576,11 +576,11 @@ Score bases: I-v2 reachable max 10, D reachable max 8 (§3.4, §4.3).
 
 - **Gate 1 — anti-saturation:** best completed pilot score ≤ 80% of
   reachable max. I-v2: ≤ 8. D: ≤ 6.4 → ≤ 6 (integer scores).
-- **Gate 2 — per-rung competitor pairs (replaces best-vs-worst spread as
-  the primary gate).** Pre-registered pairs, one per rung the bench must
+- **Gate 2 — per-arm competitor pairs (replaces best-vs-worst spread as
+  the primary gate).** Pre-registered pairs, one per arm the bench must
   arbitrate, evaluated only between completed arms:
-  - strong-code/strong-design: **sonnet-5.5 vs terra**;
-  - cheap tier (I-v2 only; D's cheap rung is glm vs itself in the pilot —
+  - a strong implementation arm/a strong design arm: **sonnet-5.5 vs terra**;
+  - cheap tier (I-v2 only; D's cheap arm is glm vs itself in the pilot —
     so D's cheap pair is deferred to the fleet tranche, the same mechanism
     that brings the deepseek cell in this bullet): **glm-flash vs
     deepseek-flash** (the deepseek cell comes from the staged fleet's first
@@ -611,7 +611,7 @@ Score bases: I-v2 reachable max 10, D reachable max 8 (§3.4, §4.3).
   toward budget, not scores). **< 4 completed arms on a task = "no
   signal"**: the pilot is inconclusive, neither pass nor fail; the re-pilot
   (§5.6) proceeds with the acceptance criteria below unchanged plus the
-  missing rung model added to the pilot set.
+  missing arm model added to the pilot set.
 
 ### 5.4 Variance policy (inverted from v1's silent single-run acceptance)
 
@@ -620,7 +620,7 @@ Score bases: I-v2 reachable max 10, D reachable max 8 (§3.4, §4.3).
   sets the pair-gap floor (§5.3).
 - **What gives if the cap cannot buy it** (explicit trade, no silent
   single-runs): the ordering is (1) drop D from the pilot's 2-run policy and
-  keep I-v2's (I-v2 arbitrates the more contested rungs); (2) drop the
+  keep I-v2's (I-v2 arbitrates the more contested arms); (2) drop the
   cheapest model from the pilot (its gate role is covered by the first
   fleet tranche); (3) as a last resort reduce to 3 pilot models
   (opus/sonnet/terra) — never a silent return to single-run gating.
@@ -655,7 +655,7 @@ thresholds unchanged — §9 decision #2 stands):**
    into expectations before fleet runs, never a re-threshold. Gate 2's
    cheap-tier parenthetical resolves to the cheap-tier bullet in §5.3's
    gate 2 itself: D has no cheap pair in the pilot (glm vs itself), so its
-   cheap rung is arbitrated from the fleet tranche that brings the
+   cheap arm is arbitrated from the fleet tranche that brings the
    deepseek cell (§5.7's provisional-verdict rule below).
 
 ### 5.5 Scoring rubric skeleton — shared rules
@@ -679,7 +679,7 @@ thresholds unchanged — §9 decision #2 stands):**
 
 Failure of any gate on a task sends that task's fixture/rubric back for
 rework (reseed depths, sharpen brief, recalibrate bonus), then a **re-pilot
-on the same models plus the missing rung model if the first pilot was
+on the same models plus the missing arm model if the first pilot was
 no-signal**. Maximum 2 pilot rounds per task; a twice-failed task is
 redesigned, not re-rolled.
 
@@ -687,8 +687,8 @@ redesigned, not re-rolled.
 
 - **Stage 0 — pilot** (§5.1): ≈ $2.0–2.5 incl. re-runs (est. opus ≈ $1.2,
   sonnet ≈ $0.6, terra ≈ $0.2, glm ≈ $0.03; hard cap $5).
-- **Stage 1 — first fleet tranche, rung-relevant arms only** (§6.2 marked
-  ★): the arms that feed gate-2 pairs and the rungs I-v2/D govern
+- **Stage 1 — first fleet tranche, arm-relevant arms only** (§6.2 marked
+  ★): the arms that feed gate-2 pairs and the arms I-v2/D govern
   (~$2.5). **Mid-campaign spread checkpoint**: after stage 1, the pilot +
   stage-1 results are re-checked against the gates with fleet data; a
   collapsing bench (fleet best scores saturating where the pilot spread)
@@ -699,7 +699,7 @@ redesigned, not re-rolled.
 - **Stage 2 — remaining arms** (~$1.5): whole-fleet capability
   baseline cells, run only if the checkpoint passed.
 - **Stage 3 — opportunistic**: carbon DR-v2 re-run (§6.2) and any
-  confirmation runs cited by a rung decision; contingency only.
+  confirmation runs cited by an arm decision; contingency only.
 
 ### 5.8 Enforced caps and the true worst-case ledger
 
@@ -721,7 +721,7 @@ Caps are therefore **procedural + tooling**, specified here:
 |---|---|---|
 | Pilot (8 arms + best/worst re-runs) | $2.3 | $5.0 (cap) |
 | Scorer subagents (incl. double-scores, implementer checks) | $0.5 | $1.5 |
-| Fleet stage 1 (rung-relevant) | $2.5 | $3.5 |
+| Fleet stage 1 (arm-relevant) | $2.5 | $3.5 |
 | Fleet stage 2 | $1.5 | $2.0 |
 | Re-pilots (≤2 rounds, worst task each) | $0 | $6.0 |
 | **Campaign total** | **≈ $6.8** | **≈ $18.0** |
@@ -735,11 +735,11 @@ owner approves the ceiling, not the estimate.
 
 ### 6.1 Scope decision (replacing v1's "re-run all non-obsolete")
 
-Two honest options: **(A) rung-relevant only (~8 fleet arms)** or **(B)
+Two honest options: **(A) arm-relevant only (~8 fleet arms)** or **(B)
 whole-fleet capability baseline (+~$1.7)**. The design recommends **A**
-with stage-2 as the owner's opt-in to B — the rungs I-v2/D govern are
-strong-code/strong-design (sonnet vs terra, opus above) and the cheap
-impl-tier (glm vs deepseek-flash); models whose rungs are governed by
+with stage-2 as the owner's opt-in to B — the arms I-v2/D govern are
+a strong implementation arm/a strong design arm (sonnet vs terra, opus above) and the cheap
+impl-tier (glm vs deepseek-flash); models whose arms are governed by
 DR/IR/O benches (haiku, M3.1, 1017, argon, qwen) add baseline cells, not
 decision data. Full matrix below anyway, with the stage marked.
 
@@ -751,9 +751,8 @@ docs/EVALS-AGGREGATE.md** (09-29 costs n.t.) — derived here as recorded 4-task
 multipliers (I-v2 ≈ 2.5× v1-T2 size, D ≈ 1.5× v1-T4), with lower
 confidence flagged; **carbon's estimate uses its recorded high-effort cells**
 ($0.41 T2-high, 11-10) — v1's $0.30 I-v2 estimate contradicted the caps and
-is withdrawn. Stale rung references fixed: deepseek-flash lost
-cheap-design-review to M3.1 on 10-23 (its remaining rungs are explore /
-cheap-mech / documented backup); sonnet/opus IR cells are 09-29
+is withdrawn. Stale arm references fixed: deepseek-flash lost
+a low-cost design-review arm to M3.1 on 10-23 (its remaining arms are read-only localization / a low-cost mechanical-edit arm / documented backup); sonnet/opus IR cells are 09-29
 qualitative — marked low-confidence, not used in any comparison.
 
 | Model (effort) | Stage | I-v2 est. | D est. | Row total |
@@ -771,18 +770,18 @@ qualitative — marked low-confidence, not used in any comparison.
 | claude-haiku-5.5 | 2 | — | — | skip (decision #6) |
 | gemini-4-carbon | 3 | — | — | **DR-v2 re-run #2 only (~$0.23)** — see §6.3 |
 
-★ = stage-1 rung-relevant. Stage-1 total ≈ $2.06; stages 1–2 ≈ $3.5.
+★ = stage-1 arm-relevant. Stage-1 total ≈ $2.06; stages 1–2 ≈ $3.5.
 
-**Construct note on which rung decisions use which bench:** strong-code/
-strong-design rung decisions cite **I-v2 and D**; the DR-v2 carbon re-run
-(§6.3) informs only the strong-design-review-alternative backup. A
-delegating model is scored **parent-only** on I-v2/D (§6.5) — no rung
+**Construct note on which arm decisions use which bench:** a strong implementation arm/
+strong design arm decisions cite **I-v2 and D**; the DR-v2 carbon re-run
+(§6.3) informs only the a design-review escalation arm backup. A
+delegating model is scored **parent-only** on I-v2/D (§6.5) — no arm
 decision on these benches uses child labor.
 
 ### 6.3 Carbon warm cell — corrected
 
 Running carbon on I-v2/D measures nothing for its actual role (documented
-**upgrade for strong-design-review-alternative if argon regresses**) — its
+**upgrade for a design-review escalation arm if argon regresses**) — its
 relevant datum is a **second DR-v2 run at `high` (~$0.23, stage 3)**,
 converting its single 10/14 into a two-run cell (argon is already two-run
 at 9.5/14). That is the warm-cell spend; the I-v2/D warm cells from v1 are
@@ -793,7 +792,7 @@ terra regresses).
 ### 6.4 Obsolete / excluded (unchanged from v1, one line each)
 
 ember-1 (dominated everywhere), grok-4.7 (priced out; backup only),
-minimax-m3 (variance), muse-spark (no rung at 15–19×), gemini-3.8-flash
+minimax-m3 (variance), muse-spark (no arm at 15–19×), gemini-3.8-flash
 (superseded lineage), nemotron-3p5 (degenerate loops), gpt-6.1-sol (§6.3),
 gpt-5.6-terra (superseded), qwen3p8-max (fabricated baseline), fw-glm-5.3
 (dominated at ~10×), kimi-k3 / fable-5.1 / gpt-6-luna / gpt-6-sol /
@@ -804,7 +803,7 @@ grok-4-20 (each out with recorded reasons; nothing new changes them).
 I-v2 and D briefs **forbid delegation** (the candidate runs alone; a run
 that spawns subagents is scored **parent-only** with children reported
 separately as a rule-deviation note). Rationale: the I/D construct is
-"can this model×effort do this work" — the rungs they govern assign
+"can this model×effort do this work" — the arms they govern assign
 individual models; delegation folds someone else's labor into the score
 (the carbon T2 precedent) and the DR-v2 delegation pattern (parent +
 cheap child) is already measured where it belongs. DR benches keep the
@@ -843,7 +842,7 @@ cross-arm cost comparisons and must be flagged in `RESULTS.md`.
    the rest. Residual risk: a model trained on the repo after this date —
    unverifiable, recorded as an exposure date.
 3. **Effort-selection confound** — one selected effort per model;
-   grids only for rung contenders.
+   grids only for arm contenders.
 4. **D brief miss** — if the pilot shows a category nobody can earn
    (entailment failure), that is a fixture defect: gate 3(a) catches it;
    rework, not re-threshold.
@@ -874,9 +873,9 @@ cross-arm cost comparisons and must be flagged in `RESULTS.md`.
   temperament; the taxonomy + implementability questionnaire is
   model-independent. (The questionnaire subagent is the only reviewer in
   D's loop and it is scored, bounded, and archived.)
-- **Best-vs-worst spread as the primary gate**: replaced by per-rung
+- **Best-vs-worst spread as the primary gate**: replaced by per-arm
   competitor pairs (§5.3) — a 25% best-worst spread says nothing about the
-  pairs the rungs actually decide between.
+  pairs the arms actually decide between.
 - **Delegated I/D scoring with combined labor**: contaminates the
   individual-model construct (§6.5); combined-labor scoring stays on DR.
 

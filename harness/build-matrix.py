@@ -34,8 +34,8 @@ MODELS = {
     "gpt-6.2-sol": ("gpt-6.2-sol", "#a16207"),
     "mai-code-2": ("mai-code-2", "#e11d48"),
     "mai-code-2-flash": ("mai-code-2-flash", "#e11d48"),
-    # grok-4.7 was removed from the model configuration (alternative2 rung vacated
-    # 2026-11-23); its grid2 CSV row predates that removal, so a fixed family
+    # grok-4.7 was removed from the model configuration (second escalation arm
+    # vacated 2026-11-23); its grid2 CSV row predates that removal, so a fixed family
     # color is used here (no family_hint to copy).
     "grok": ("grok-4.7", "#111827"),
 }

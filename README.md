@@ -2,7 +2,7 @@
 
 A public model-evaluation bench for agentic coding pipelines. Models are run on small, seeded fixtures that isolate five pipeline stages: **D** (design authoring, /11), **DR** (design review, /14), **I** (implementation, /14), **IR** (implementation review, /3 plus bonus), and **O** (orchestration, /8). Each cell is scored from executed evidence by a multi-family panel; no family scores its own runs. The benches measure verification discipline on small fixtures, not long-horizon generative ability, which is too expensive to bench.
 
-Evaluation data and campaign records live in [`evals/`](evals/README.md); runners and scoring scripts live in [`harness/`](harness/), task fixtures in [`fixtures/`](fixtures/), and method documents in [`docs/`](docs/). The rendered leaderboard is [`index.html`](index.html), served by Pages at https://rakiz.github.io/ai-model-bench/.
+Evaluation data and campaign records live in [`evals/`](docs/corpus.md); runners and scoring scripts live in [`harness/`](harness/), task fixtures in [`fixtures/`](fixtures/), and method documents in [`docs/`](docs/). The rendered leaderboard is [`index.html`](index.html), served by Pages at https://rakiz.github.io/ai-model-bench/.
 
 > **Historical-report framing.** The dated `RESULTS.md` pages are historical run reports — what was measured on a given day, under that day's fixtures and prices. Where they mention a consumer's "roster" or "seats", that is one consumer's selection context, not bench methodology. Current method and scoring rules live in [`docs/PROTOCOL.md`](docs/PROTOCOL.md) and [`docs/BENCH-V3-DESIGN.md`](docs/BENCH-V3-DESIGN.md).
 
@@ -20,9 +20,10 @@ Repository tree (curated layout — `evals/` holds evaluation-produced data only
 README.md                  this page
 index.html                 generated leaderboard (Pages serves it at the repo root URL)
 harness/                   runners, campaign driver, scoring and chart scripts
-docs/                      protocol, design, comparator and rubric documents
+docs/                      protocol, design, comparator and rubric documents, corpus
+                           guide, aggregate report, and the HISTORY archive
 fixtures/                  seeded task repos used by the runners
-evals/                     dated campaigns, logs, EVALS-AGGREGATE.md and HISTORY/
+evals/                     dated campaigns, logs and extracted scores only (data)
 ```
 
 ## What this repository is
@@ -48,14 +49,14 @@ The harness lives in `harness/`; it copies fixtures from `fixtures/` and writes 
 - **Single arm:** `harness/run-eval-v4.sh <IV2|D1> <model> [variant]` for I2/D, or `harness/run-eval-v5.sh <T1|T3|T4V2|T4V3> <model> [variant]` for O/IR/DR. Each arm runs in a fresh copy of its fixture, under a cost cap and a wall-clock watchdog, with a session title of the form `eval-YYYY-MM-DD-<CODE>-<FIXTURECODE>-<model>-<effort>`.
 - **Campaign:** write a `<stem>.json` campaign file (schema in `harness/run-campaign.py`'s docstring; the worked example `campaign-example.json` was retired to git history, the pre-cleanup commits of this repository) declaring arms, per-arm `cap` and `budget_usd`.
  Validate with `python3 harness/run-campaign.py <stem>.json --self-check`, then launch with `python3 harness/run-campaign.py <stem>.json`. Outputs are `<stem>.status.txt` and `<stem>.logs/`.
-- **Score and fold:** after the runs, `harness/build-ops.py` writes the ops TSV, a multi-family panel scores each run (a scorer of a run's family never scores that family), `harness/aggregate-panel.py` writes panel scores, `harness/extract-fp-findings.py` writes finding/FP counts, and `harness/build-matrix.py` + `harness/gen-charts.py` + `harness/verify-charts.py` regenerate and check `index.html`. The narrative goes into `evals/<date>/RESULTS.md` and the blended rows into `evals/EVALS-AGGREGATE.md`.
+- **Score and fold:** after the runs, `harness/build-ops.py` writes the ops TSV, a multi-family panel scores each run (a scorer of a run's family never scores that family), `harness/aggregate-panel.py` writes panel scores, `harness/extract-fp-findings.py` writes finding/FP counts, and `harness/build-matrix.py` + `harness/gen-charts.py` + `harness/verify-charts.py` regenerate and check `index.html`. The narrative goes into `evals/<date>/RESULTS.md` and the blended rows into `docs/EVALS-AGGREGATE.md`.
 
 The ordered checklist, cost guard, validity rules and closing procedure are in [`docs/PROTOCOL.md`](docs/PROTOCOL.md) §§2–6. A DNF (provider error, timeout, cost-cap kill) is re-run, never scored 0.
 
 ## How to read results
 
 - **Dated pages:** each campaign writes `evals/<date>/RESULTS.md`, with per-run detail, decisions and the evidence chain. These are historical reports; older campaigns were folded into the aggregate and their raw directories retired (git history only).
-- **The blended report:** [`evals/EVALS-AGGREGATE.md`](evals/EVALS-AGGREGATE.md) is the single aggregate of every model ever tested here, blended across campaigns with the date each cell was measured. It carries the score tables, price table and the notes explaining each decision. The current detailed matrix-completion campaign is `evals/2026-11-16/RESULTS.md`; its cell-level source of truth is `evals/2026-11-16/grid2-scores.csv` (per-cell official panel means) → `evals/2026-11-16/grid2-run-scores.tsv` (per run) → `evals/2026-11-16/runs.tar.gz` (deliverables).
+- **The blended report:** [`docs/EVALS-AGGREGATE.md`](docs/EVALS-AGGREGATE.md) is the single aggregate of every model ever tested here, blended across campaigns with the date each cell was measured. It carries the score tables, price table and the notes explaining each decision. The current detailed matrix-completion campaign is `evals/2026-11-16/RESULTS.md`; its cell-level source of truth is `evals/2026-11-16/grid2-scores.csv` (per-cell official panel means) → `evals/2026-11-16/grid2-run-scores.tsv` (per run) → `evals/2026-11-16/runs.tar.gz` (deliverables).
 - **The leaderboard:** [`index.html`](index.html) renders the charts and tables at https://rakiz.github.io/ai-model-bench/. Every score shown traces through cell → per-run rows → logs/deliverables → the dated report.
 
 ## Methodology
@@ -84,5 +85,5 @@ Scores are **never compared across versions of the same stage**, nor across diff
 
 - [Eval protocol — stable measurement contract](docs/PROTOCOL.md)
 - [Bench v3 design — approved task taxonomy and gates](docs/BENCH-V3-DESIGN.md)
-- [Eval corpus index](evals/README.md)
-- [Blended results](evals/EVALS-AGGREGATE.md)
+- [Eval corpus guide](docs/corpus.md)
+- [Blended results](docs/EVALS-AGGREGATE.md)

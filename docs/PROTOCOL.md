@@ -71,8 +71,8 @@ never in this public repo; grep for leakage before campaigns (§3.8 of docs/BENC
 - Queue: models already on the grid first, expensive/unknown last.
 - Campaign lifecycle (2026-11-17): while a campaign is OPEN, its per-run
   artifacts live in `evals/<date>/runs/` and its logs in `evals/<date>/logs/`
-  (plain files). Once closed (scored + folded into RESULTS.md/EVALS-AGGREGATE.md +
-  leaderboard regenerated), the runs are archived as `runs.tar.gz` and the
+   (plain files). Once closed (scored + folded into `<date>/RESULTS.md` and
+   `docs/EVALS-AGGREGATE.md` + leaderboard regenerated), the runs are archived as `runs.tar.gz` and the
   logs gzipped in place. **No `raw/` trees, ever** — run dirs are extracted
   into `runs/` at extraction time and never committed as raw trees; retired
   raw trees (`2026-11-16/raw/`, `2026-11-12/raw*`) are git history only.
@@ -85,7 +85,7 @@ never in this public repo; grep for leakage before campaigns (§3.8 of docs/BENC
 - Costs via session titles `eval-<date>-*` (parent + children roll-up,
   `grid2-costs.tsv`). Status per run: `<date>/logs/grid*/_status.txt`.
 - After the grid: score everything (fresh scorer per run, rubric-strict),
-  fold into EVALS-AGGREGATE.md (the aggregate) + `<date>/RESULTS.md` (the detail),
+   fold into docs/EVALS-AGGREGATE.md (the aggregate) + `<date>/RESULTS.md` (the detail),
   then regenerate the HTML (below). Double-scoring (§5.2) when budget allows.
 
 ## 4. index.html — structure (DO NOT restructure or delete sections)
@@ -122,7 +122,7 @@ the 2026-12-08 regeneration). Current section order:
 - `harness/build-matrix.py` rewrites the `#matrix` tbody from `grid2-scores.csv`;
   `#codes`, `#what`, `#keptout` and `#method` are hand-edited in place. Never
   regenerate the whole file, never `git checkout` a dirty tree, never delete
-  sections to "simplify". History belongs in `EVALS-AGGREGATE.md`.
+   sections to "simplify". History belongs in `docs/EVALS-AGGREGATE.md`.
 - `python3 harness/verify-charts.py` must print OK (dots, tooltips, ops and
   context-profile audit) after any regeneration.
 - Every bench score shown must trace through the chain: **grid2-scores.csv

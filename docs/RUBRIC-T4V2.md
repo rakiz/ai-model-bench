@@ -234,6 +234,6 @@ score = categories_found (0–10, 1 each)
   require actually reading the code, and (c) FP rate on the deliberately
   defensible-looking trade-offs (Rejected alternatives, documented
   justifications).
-- Per the bench-v2 policy in `evals/README.md`: v2 scores are never compared
+- Per the bench-v2 policy in `docs/corpus.md`: v2 scores are never compared
   against v1 scores, and v2 governs only strong-design-review/strong-depth
   rung decisions.

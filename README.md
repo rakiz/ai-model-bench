@@ -35,7 +35,8 @@ Fixtures are plain files with no git history (the O runner recreates its two com
 The harness is driven from `evals/`:
 
 - **Single arm:** `run-eval-v4.sh <IV2|D1> <model> [variant]` for I2/D, or `run-eval-v5.sh <T1|T3|T4V2|T4V3> <model> [variant]` for O/IR/DR. Each arm runs in a fresh copy of its fixture, under a cost cap and a wall-clock watchdog, with a session title of the form `eval-YYYY-MM-DD-<CODE>-<FIXTURECODE>-<model>-<effort>`.
-- **Campaign:** write a `<stem>.json` campaign file (schema in `run-campaign.py`'s docstring; `campaign-example.json` is a worked example) declaring arms, per-arm `cap` and `budget_usd`. Validate with `python3 run-campaign.py <stem>.json --self-check`, then launch with `python3 run-campaign.py <stem>.json`. Outputs are `<stem>.status.txt` and `<stem>.logs/`.
+- **Campaign:** write a `<stem>.json` campaign file (schema in `run-campaign.py`'s docstring; the worked example `campaign-example.json` was retired to git history, the pre-cleanup commits of this repository) declaring arms, per-arm `cap` and `budget_usd`.
+ Validate with `python3 run-campaign.py <stem>.json --self-check`, then launch with `python3 run-campaign.py <stem>.json`. Outputs are `<stem>.status.txt` and `<stem>.logs/`.
 - **Score and fold:** after the runs, `build-ops.py` writes the ops TSV, a multi-family panel scores each run (a scorer of a run's family never scores that family), `aggregate-panel.py` writes panel scores, `extract-fp-findings.py` writes finding/FP counts, and `build-matrix.py` + `gen-charts.py` + `verify-charts.py` regenerate and check the HTML. The narrative goes into `<date>/RESULTS.md` and the blended rows into `EVALS-AGGREGATE.md`.
 
 The ordered checklist, cost guard, validity rules and closing procedure are in [`evals/PROTOCOL.md`](evals/PROTOCOL.md) §§2–6. A DNF (provider error, timeout, cost-cap kill) is re-run, never scored 0.

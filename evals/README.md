@@ -61,12 +61,13 @@ model choices at every model release.
 - `2026-10-15/` — the 10-14 campaign re-arbitrated under the per-task cost
   methodology (roles are assigned per task; a rung is decided on quality×cost
   of the task that rung performs, 4-task totals are a budget sanity-check
-  only). Folded into `2026-10-16/RESULTS.md` — superseded, one-line pointer
-  only.
-- `2026-10-14/` — raw session data only for the full effort-grid campaign
-  (15 arms × T1–T4): `sessions/`, `costs.json`, manifest, log evidence. Its
-  report was superseded by `2026-10-15/RESULTS.md`, itself folded into
-  `2026-10-16/RESULTS.md`.
+  only). Folded into `2026-10-16/RESULTS.md` — superseded, retired to git
+  history (the pre-cleanup commits of this repository).
+- `2026-10-14/` — the full effort-grid campaign (15 arms × T1–T4) was raw
+  session data (`sessions/`, `costs.json`, manifest, log evidence); it was
+  retired to git history (the pre-cleanup commits of this repository). Its
+  report was superseded by `2026-10-15/RESULTS.md` (also retired to git
+  history), itself folded into `2026-10-16/RESULTS.md`.
 - Prior campaigns (2026-09-29 main matrix, 2026-09-29-sol61, the 2026-09-30
   deepseek-effort / deepseek-v4-pro / gateway-candidates / nemotron /
   qwen3p8 evals, 2026-10-07 haiku+ember completion) have been **folded into

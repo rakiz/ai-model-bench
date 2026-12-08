@@ -242,7 +242,8 @@ argued after the fact.
 Run the steps in order. A step that fails stops the campaign; do not skip ahead.
 
 1. **Write the campaign file** (`<stem>.json`, schema in `run-campaign.py`
-   docstring; example: `campaign-example.json`): arms, per-arm `cap`, `budget_usd`.
+   docstring; the worked example `campaign-example.json` was retired to git
+   history, the pre-cleanup commits of this repository): arms, per-arm `cap`, `budget_usd`.
    The total of caps must fit the owner's cap. Never exceed it; never raise it
    without a new owner go.
 2. **Validate, then launch**: `python3 run-campaign.py <stem>.json --self-check`

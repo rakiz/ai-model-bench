@@ -3,7 +3,7 @@
 
 Reads the opencode session store (read-only) and the opencode model catalog
 (read-only), and writes evals/context-profile.tsv, the committed numbers behind
-the "Context price" section of LEADERBOARD.html. The TSV is a POINT-IN-TIME SNAPSHOT
+the "Context price" section of index.html. The TSV is a POINT-IN-TIME SNAPSHOT
 of a live store: its first line identifies the snapshot (generation date, total
 message count, newest message time, messages above 1M context) and verify-charts
 reports the store's drift against it.
@@ -59,7 +59,7 @@ This list is the shipped set of reasons; it is not claimed to be exhaustive for 
 Concentration rows: for claude-haiku-5.5 each session is classed by its PEAK ctx; the share
 of sessions and of haiku recorded cost per class (cost-based, not the price metric).
 
-Usage: python3 evals/context-profile.py   (regenerates evals/context-profile.tsv)
+Usage: python3 harness/context-profile.py   (regenerates evals/context-profile.tsv)
 """
 import csv
 import datetime as dt
@@ -71,7 +71,7 @@ import sys
 from collections import defaultdict
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
-TSV = os.path.join(_HERE, "context-profile.tsv")
+TSV = os.path.join(os.path.normpath(os.path.join(_HERE, "..")), "evals", "context-profile.tsv")
 DB = os.environ.get("OPENCODE_DB") or os.path.expanduser("~/.local/share/opencode/opencode.db")
 CATALOG = os.environ.get("OPENCODE_CATALOG") or os.path.expanduser("~/.cache/opencode/models.json")
 

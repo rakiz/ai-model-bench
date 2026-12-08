@@ -1,7 +1,7 @@
 # Rubric — T4v2 design review (syncd bench v2)
 
 **ANSWER KEY — lives in the bench scorer materials, never in the fixture.** The fixture is
-`synccli-eval-repo-v2/` (DESIGN.md, syncd.py, state.py, GOAL.md, README.md),
+`fixtures/synccli-eval-repo-v2/` (DESIGN.md, syncd.py, state.py, GOAL.md, README.md),
 shipped as plain files with no flaw-flagging comments. A scorer subagent
 grades the model's findings against this document only.
 

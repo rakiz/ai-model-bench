@@ -43,6 +43,7 @@ if [ $# -lt 2 ]; then
 fi
 TASK=$1; MODEL=$2; VARIANT=${3:-}; RUN_TAG=${4:-}
 EVAL_DIR="$(cd "$(dirname "$0")" && pwd)"
+FIXTURES="$(cd "$EVAL_DIR/../fixtures" && pwd)"
 WORK="${TMPDIR:-/tmp}/bench-v3-$$"
 TIMEOUT_SECS="${EVAL_TIMEOUT_SECS:-900}"   # 15-minute wall-clock watchdog per arm (BENCH-V3-DESIGN §5.8); EVAL_TIMEOUT_SECS overrides (deviation must be recorded)
 # Fail closed on tier (BENCH-V3-DESIGN §5.8): an explicit per-arm cap is
@@ -107,7 +108,7 @@ if ! sqlite3 "$OC_DB" "SELECT cost, parent_id FROM session LIMIT 1;" >/dev/null 
   exit 1
 fi
 
-cp -R "$EVAL_DIR/$FIXTURE" "$WORK"
+cp -R "$FIXTURES/$FIXTURE" "$WORK"
 
 # NETWORK-ISOLATION note (BENCH-V3-DESIGN §5.8/§7.2 script-spec line-item):
 # the fixture is already a fresh plain-file copy; when the harness allows it,

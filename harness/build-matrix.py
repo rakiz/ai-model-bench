@@ -1,13 +1,15 @@
-"""build-matrix.py — rebuilds the #matrix tbody of LEADERBOARD.html from grid2-scores.csv.
+"""build-matrix.py — rebuilds the #matrix tbody of index.html from grid2-scores.csv.
 
 Only the <tbody> of the #matrix section is replaced; every other section is left
-byte-identical. Paths are relative to this file (no machine-specific absolutes).
+byte-identical. Paths are anchored to this script's location (no machine-specific absolutes).
 """
 import csv, html, os, re
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
-PATH = os.path.join(_HERE, "LEADERBOARD.html")
-CSV = os.path.join(_HERE, "2026-11-16", "grid2-scores.csv")
+ROOT = os.path.normpath(os.path.join(_HERE, ".."))
+EVALS = os.path.join(ROOT, "evals")
+PATH = os.path.join(ROOT, "index.html")
+CSV = os.path.join(EVALS, "2026-11-16", "grid2-scores.csv")
 
 # display name + family color per CSV model key
 MODELS = {

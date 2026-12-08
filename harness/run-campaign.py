@@ -3,8 +3,8 @@
 
 Consolidates the /tmp driver patterns (driver*.py) into one fail-closed tool.
 
-    python3 run-campaign.py <campaign.json> --self-check   # validate, no launch
-    python3 run-campaign.py <campaign.json>                # launch
+    python3 harness/run-campaign.py <campaign.json> --self-check   # validate, no launch
+    python3 harness/run-campaign.py <campaign.json>                # launch
 
 Campaign file (JSON, unknown keys are rejected):
   {
@@ -50,7 +50,7 @@ Behaviour (fail closed):
 import argparse, json, os, re, shutil, signal, sqlite3, subprocess, sys, threading, time
 from concurrent.futures import ThreadPoolExecutor
 
-EVALS = os.path.dirname(os.path.abspath(__file__))
+HARNESS = os.path.dirname(os.path.abspath(__file__))
 DB = os.path.expanduser("~/.local/share/opencode/opencode.db")
 POLL_SECS = 30
 KILL_GRACE = 5
@@ -430,7 +430,7 @@ def load_spec(path):
             fail(f"bench {name}: must have exactly {sorted(BENCH_KEYS)}")
         if b["runner"] not in RUNNERS:
             fail(f"bench {name}: runner must be one of {sorted(RUNNERS)}")
-        if not os.path.isfile(os.path.join(EVALS, b["runner"])):
+        if not os.path.isfile(os.path.join(HARNESS, b["runner"])):
             fail(f"bench {name}: runner file missing: {b['runner']}")
         if not TOKEN_RE.match(b["title_token"]) or not TOKEN_RE.match(b["task"]):
             fail(f"bench {name}: task/title_token must match {TOKEN_RE.pattern}")
@@ -506,7 +506,7 @@ def run_arm(spec, job, t0, status_path, logdir):
     cap = float(arm["cap"])
     timeout = int(arm.get("timeout", spec["timeout_default"]))
     bench = spec["benches"][arm["bench"]]
-    cmd = [os.path.join(EVALS, bench["runner"]), bench["task"], arm["model"], arm.get("variant", ""), tag]
+    cmd = [os.path.join(HARNESS, bench["runner"]), bench["task"], arm["model"], arm.get("variant", ""), tag]
     env = dict(os.environ, EVAL_ARM_CAP=str(cap), EVAL_TIMEOUT_SECS=str(timeout))
     # admission (hard stop): reserve the cap, refuse if the budget cannot cover it
     parts = (0.0, 0.0)
@@ -535,7 +535,7 @@ def run_arm(spec, job, t0, status_path, logdir):
     done = threading.Event()
     logpath = os.path.join(logdir, f"{job['idx']:03d}-{title}.log")
     with open(logpath, "w") as logf:
-        proc = subprocess.Popen(cmd, cwd=EVALS, env=env, stdout=logf, stderr=subprocess.STDOUT,
+        proc = subprocess.Popen(cmd, cwd=HARNESS, env=env, stdout=logf, stderr=subprocess.STDOUT,
                                 start_new_session=True)
 
     def kill_group(name):

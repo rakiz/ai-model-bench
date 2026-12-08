@@ -3,7 +3,7 @@
 DNF re-run, admission and the meter-driven kill poller. No provider call. Exit 1 on any failure."""
 import importlib.util, json, os, shutil, socket, ssl, subprocess, sys, tempfile, time, threading, http.server
 HERE = os.path.dirname(os.path.abspath(__file__))
-EVALS = os.path.dirname(HERE)
+HARNESS = os.path.dirname(HERE)
 TEMPLATE = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(HERE))), "evals-keys", "holdout-config-template.json")
 FAILS = []
 
@@ -114,7 +114,7 @@ p.kill() if p.poll() is None else None
 os.chmod(os.path.join(camp, "ca.key"), 0o600)
 
 # 3. meter-driven kill poller (owner amendment: the meter is the egress budget; the campaign poller reads it)
-rc_mod = load(os.path.join(EVALS, "run-campaign.py"), "rc")
+rc_mod = load(os.path.join(HARNESS, "run-campaign.py"), "rc")
 rc_mod.TMPBASE = tempfile.mkdtemp(dir=T)
 tdate = time.strftime("%Y-%m-%d")
 title = f"eval-{tdate}-HO2-SP2-x-holdout-test-a1"
@@ -161,7 +161,7 @@ reset(spent=14.9); st = rc_mod.run_arm(spec, job, 0, os.path.join(logd, "e.txt")
 check(not launches and st == "STOP-BUDGET", "admission: spend 14.9 + 2*0.1 > 15 refused, nothing launched")
 # 5. per-arm DB accounting (owner fix): held-out titles are counted and costed in the ARM's own DB
 import sqlite3
-rc_mod = load(os.path.join(EVALS, "run-campaign.py"), "rc_fresh")   # section 4 stubbed campaign_spend: reload
+rc_mod = load(os.path.join(HARNESS, "run-campaign.py"), "rc_fresh")   # section 4 stubbed campaign_spend: reload
 rc_mod.TMPBASE = tempfile.mkdtemp(dir=T)
 rc_mod.DB = os.path.join(T, "global.db")
 def mk_db(path, rows):
@@ -191,7 +191,7 @@ st = rc_mod.run_arm(spec, job, t0, os.path.join(logd, "f.txt"), logd)
 check(not launches and st.startswith("STOP-SPEND-UNREADABLE"), "unreadable spend refuses admission (fail closed), nothing launched")
 # 6. ai-gateway-misc pricing (owner ruling 11-21): zero-cost rows priced from tokens; fail-closed fetch; drift gate
 subprocess.Popen = REAL_POPEN
-rc_p = load(os.path.join(EVALS, "run-campaign.py"), "rc_price")
+rc_p = load(os.path.join(HARNESS, "run-campaign.py"), "rc_price")
 rc_p.TMPBASE = tempfile.mkdtemp(dir=T); rc_p.DB = os.path.join(T, "price-global.db")
 GLM = "ai-gateway-misc/fw-glm-5.3-flash"
 PR = {"input": 0.1221, "output": 0.407, "cache_read": 0.02442, "cache_write": 0.0}

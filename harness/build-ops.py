@@ -64,7 +64,8 @@ def parse(title):
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DAY = os.path.join(HERE, "2026-11-16")
+ROOT = os.path.normpath(os.path.join(HERE, ".."))
+DAY = os.path.join(ROOT, "evals", "2026-11-16")
 DB = os.path.expanduser("~/.local/share/opencode/opencode.db")
 OUT = os.path.join(DAY, "run-ops.tsv")
 

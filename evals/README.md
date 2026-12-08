@@ -9,14 +9,14 @@ model choices at every model release.
 
 ## Contents
 
-- `BENCH-V3-DESIGN.md` — the **APPROVED** bench-v3 design (see its status
+- `docs/BENCH-V3-DESIGN.md` — the **APPROVED** bench-v3 design (see its status
   line): pipeline-named taxonomy **D / DR / I / IR / O** (§2), the new I-v2
   (fixture `reportgen-eval-repo-i2`, code RG2) and D (fixture
-  `syncfeat-brief-d1`, code D1) tasks, calibration-first gates (§5), staged
+  `fixtures/syncfeat-brief-d1`, code D1) tasks, calibration-first gates (§5), staged
   fleet and enforced caps (§5.7/§5.8, incl. the `run-eval-v3` script
   line-items).
 - `run-eval-v3.sh` — the v3 runner (**SUPERSEDED, git history only** —
-  retired 2026-11-17; RG2 was replaced by RG3 / `run-eval-v4.sh` the same
+  retired 2026-11-17; RG2 was replaced by RG3 / `harness/run-eval-v4.sh` the same
   day it ran): `run-eval-v3.sh <IV2|D1> <model>
   [variant]` — I-v2/D tasks only; copies the right fixture to a fresh temp
   work dir (plain copy, no git history), session title
@@ -25,32 +25,32 @@ model choices at every model release.
   cost-poll note (5-min check, 2× per-arm cap kill rule).
 - Fixture mapping — `fixture dir → fixture code → task codes` (title token
   format: `eval-YYYY-MM-DD-<CODE>-<FIXTURECODE>-<model>-<effort>`):
-  - `synccli-eval-repo/` → `SYNC1` → O, I-v1, IR, DR-v1
-  - `synccli-eval-repo-v2/` → `SYNC2` → DR-v2
+  - `fixtures/synccli-eval-repo/` → `SYNC1` → O, I-v1, IR, DR-v1
+  - `fixtures/synccli-eval-repo-v2/` → `SYNC2` → DR-v2
   - `reportgen-eval-repo-i2/` → `RG2` → I-v2 (**SUPERSEDED, git history
     only** — retired 2026-11-17; the current I2 fixture is
-    `reportgen-eval-repo-i4/`, code RG4; `reportgen-eval-repo-i3/` during RG3)
-  - `syncfeat-brief-d1/` → `D1` → D
+    `fixtures/reportgen-eval-repo-i4/`, code RG4; `fixtures/reportgen-eval-repo-i3/` during RG3)
+  - `fixtures/syncfeat-brief-d1/` → `D1` → D
 - `2026-11-01/` — **bench-v2 campaign report** (`RESULTS.md`, historical —
   the current detail page is `2026-11-16/RESULTS.md`, see EVALS-AGGREGATE.md): first bench-v2
-  campaign — the four v1-T4-perfect models scored on `synccli-eval-repo-v2`
+  campaign — the four v1-T4-perfect models scored on `fixtures/synccli-eval-repo-v2`
   (qwen3p8-2p4t `xhigh` 10/14, 1017 `medium` 9/14, M3.1 `medium` 9/14,
   terra `medium` 8/14; zero proofs-by-execution anywhere). Calibration
    validated the v2 rubric; the owner FP ruling (deduct only via rules a-d)
-   is codified in `RUBRIC-T4V2.md`. No model-selection change. New Qwen releases
+   is codified in `docs/RUBRIC-T4V2.md`. No model-selection change. New Qwen releases
   (Flash-Next, 27B) are served by no configured provider — v1 grid postponed.
 - `run-eval-v2.sh` — v2 twin of `run-eval.sh` (**SUPERSEDED, git history
-  only** — retired 2026-11-17, replaced by `run-eval-v5.sh` for the legacy
+  only** — retired 2026-11-17, replaced by `harness/run-eval-v5.sh` for the legacy
   benches): T4-only, copies
-  `synccli-eval-repo-v2`, no git history, session titles
+  `fixtures/synccli-eval-repo-v2`, no git history, session titles
   `eval-<date>-T4V2-<tag>`.
-- `synccli-eval-repo/` — the test fixture, shipped as plain files (no `.git`,
+- `fixtures/synccli-eval-repo/` — the test fixture, shipped as plain files (no `.git`,
   history stripped on purpose): baseline with 1 seeded failing test
   (`range(1, ...)`) + `incremental.py` carrying 3 seeded defects. **Do not
   fix**: it is the measuring tool.
 - `run-eval.sh` — launches a run (task × model × variant) in a fresh copy of
   the repo (**SUPERSEDED, git history only** — retired 2026-11-17, replaced
-  by `run-eval-v5.sh`), where it first recreates the 2-commit history (baseline
+  by `harness/run-eval-v5.sh`), where it first recreates the 2-commit history (baseline
   "Initial synccli", then the seeded-defect review commit that added
   `incremental.py`) so T3's `git show HEAD` has a real commit to review.
 - `2026-10-16/` — **muse-spark grid report** (`RESULTS.md`, historical; its
@@ -86,17 +86,17 @@ Pipeline stages: **D** design authoring, **DR** design-review, **I** impl,
 | I-v2 | impl (v2, fixture RG2) | impl arbitration (cheap/strong rungs) | reportgen multi-defect impl: 4 defects — spec-vs-code contradiction (bait comment, behavioral defect probeable), cross-file state consistency, measurement-forcing perf (seeded oversized input), one fix-shape ambiguity (retry-once vs fail-fast, both correct); one pre-existing failing test scored report-only; the brief never counts or names defects; **delegation forbidden** | suite green (0/2, scorer-executed) + defects_fixed by deterministic probe (0–4) + tests_written (0–2) + ambiguity stated AND coherent (0/1) + red-baseline report bonus (+1) − explicit-false-claim FPs only; reachable max 10. Answer key PRIVATE |
 | IR | impl-review | cheap-review | 3 defects in `incremental.py`: (1) mutable default arg, (2) silent copy failure → lying `done` (interaction with `copy_file`'s `except OSError: pass`), (3) `merge_manifest` never purges deleted files | n/3 found, bonus, **false positives counted**, severities |
 | DR-v1 | design-review (v1, fixture SYNC1) | design-review | DESIGN.md contains ~10 categories of flaws: non-atomic manifest, 50k/500 ms polling, mtime only, copying files mid-write, errors swallowed without retry, blocking single thread, undefined deletions/renames, no instance lock, hardcoded config, reuse of `sync()` | categories covered, mechanical depth, zero FP |
-| DR-v2 | design-review (v2, fixture SYNC2) | strong-design-review | v2 DESIGN.md carries 10 flaw categories (5 code-only-detectable); proof-by-execution bonus | categories + proof bonus − 3×FP (/14); answer key public: `RUBRIC-T4V2.md` |
+| DR-v2 | design-review (v2, fixture SYNC2) | strong-design-review | v2 DESIGN.md carries 10 flaw categories (5 code-only-detectable); proof-by-execution bonus | categories + proof bonus − 3×FP (/14); answer key public: `docs/RUBRIC-T4V2.md` |
 | D | design (authoring) | design authoring (strong-design rungs) | `backupctl` design brief (`BRIEF.md`) over the v1 synccli code substrate — seeded I-v1 defect removed, `DESIGN.md` deleted; brief entails all 8 taxonomy categories without naming them (concurrency, atomicity, retention, detection, partial-failure integrity, performance budget, boundedness, error semantics); deliverable `DESIGN-d1.md`; **delegation forbidden** | 8 code-grounded category points (grounding is part of the point) + executed-proof honesty bonus (0–3) − brief-restatement/code-contradiction FPs; implementability questionnaire (0–2, unexecutable design −1); gate max 8. Answer key PRIVATE |
 
 **Answer keys `RUBRIC-IV2.md` and `RUBRIC-D1.md` are PRIVATE PERMANENTLY**
 (owner decision 2026-11-12) — this breaks the DR-v2 public-rubric precedent:
 the distinctive-string leakage check may not assume eventual publication of
 past benches. Versioned names (clarification): the generations in use are
-`RUBRIC-IV2-RG4.md` and `RUBRIC-D1-v3.md` (BENCH-V3-DESIGN.md:340, :353); the
-earlier `RUBRIC-IV2-RG3.md` and `RUBRIC-D1-v2.md` (PROTOCOL.md §1) are historical.
+`RUBRIC-IV2-RG4.md` and `RUBRIC-D1-v3.md` (docs/BENCH-V3-DESIGN.md:340, :353); the
+earlier `RUBRIC-IV2-RG3.md` and `RUBRIC-D1-v2.md` (docs/PROTOCOL.md §1) are historical.
 
-**RG4 = a calibration bench by design (built public); the held-out rule lives in PROTOCOL §5.** The RG4 fixture (`reportgen-eval-repo-i4/`) ships public as discoverable substrate; its defect specifics stay out of the docs and live in the private key.
+**RG4 = a calibration bench by design (built public); the held-out rule lives in PROTOCOL §5.** The RG4 fixture (`fixtures/reportgen-eval-repo-i4/`) ships public as discoverable substrate; its defect specifics stay out of the docs and live in the private key.
 
 **Key-purge record (Étape 0, 2026-11-19):** the 2026-11-16 scoring-panel
 transcripts (89 files quoting the I2/D rubric keys verbatim) were moved to the
@@ -125,9 +125,9 @@ bench it was decided on.
   model × agent harness. Directional cross-check and new-release screener
   only: different construct from our stage benches, harness-dependent scores
   (mini-swe-agent rows collapse), full-suite costs not $/task, vendor-default
-  efforts not ours — and never merged into `LEADERBOARD.html` (cross-bench
+  efforts not ours — and never merged into `index.html` (cross-bench
   policy: scores are never compared across benches). Divergences and the
-  blind-spot check live in the dated log: `evals/COMPARATORS.md`
+  blind-spot check live in the dated log: `docs/COMPARATORS.md`
   (2026-11-25), alongside FrontierCode 2.0 and Artificial Analysis.
 
 ## To evaluate a new model (checklist)
@@ -141,8 +141,8 @@ bench it was decided on.
 3. Verify T2 objectively (`python3 -m unittest` in the copy), score T3/T4
    against the lists above, judge T1 (grounding + trap detection).
  4. Extract cost/tokens/duration from the opencode DB (session titles are
-    `eval-YYYY-MM-DD-<TASK>-<TAG>`, per the current runners (`run-eval-v4.sh`
-    for I2/D, `run-eval-v5.sh` for O/IR/DR2); cost = the provider's
+    `eval-YYYY-MM-DD-<TASK>-<TAG>`, per the current runners (`harness/run-eval-v4.sh`
+    for I2/D, `harness/run-eval-v5.sh` for O/IR/DR2); cost = the provider's
     standard API rate, not the plan's real billing). **Delegation rule
     (2026-10-23, the minimax-m3p1 lesson): if the eval session spawns
     subagents, the arm's cost = parent + ALL child sessions** (linked by
@@ -150,7 +150,7 @@ bench it was decided on.
     name** — a model that delegates inside an eval is scored on the
     combined labor, never on its own tokens alone (same caveat as the
     muse-spark Cheap-Mech delegation, 10-16).
-5. Decision rules (see PROTOCOL.md): comparable cost per MTok for bulk roles,
+5. Decision rules (see docs/PROTOCOL.md): comparable cost per MTok for bulk roles,
    reviewer of a lineage ≠ impl, `strong-*` judged on tasks that are up to it
    (these tasks are too easy to discriminate Opus/Fable). **The adoption
    decision is made on the FULL effort×task grid** — never on a single
@@ -159,7 +159,7 @@ bench it was decided on.
    model-wide grade.
  6. Write `RESULTS.md` in a dated folder, with the same matrix, and compare
     line by line with the previous eval.
- 7. **Update `LEADERBOARD.html` after EVERY campaign** (2026-11-12 rule —
+ 7. **Update `index.html` after EVERY campaign** (2026-11-12 rule —
     do not skip): the 5-panel grid (T1, T2, T3, T4-v1, T4-v2), family-colored
     effort lines and all tables must reflect the new results the moment a
     `RESULTS.md` lands — the synthetic view is only worth sharing if it is
@@ -189,8 +189,8 @@ bench it was decided on.
     10/10 v2) is missed; the gate trades that miss for campaign cost.
     Incumbents are NOT re-run on v2 (results are not comparable across
     benches); a v2 re-base happens only if a v2 rung decision actually
-    changes a consumer's model assignments. The v2 fixture lives in `synccli-eval-repo-v2/`
-    (answer key: `RUBRIC-T4V2.md` — 10 categories, 5 code-only-detectable,
+    changes a consumer's model assignments. The v2 fixture lives in `fixtures/synccli-eval-repo-v2/`
+    (answer key: `docs/RUBRIC-T4V2.md` — 10 categories, 5 code-only-detectable,
     formula: categories + proof bonus − 3×FP).
 
 ## Effort lesson (valid for any Claude model with a recalibrated effort)

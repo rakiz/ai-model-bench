@@ -101,6 +101,7 @@ import re
 import sys
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.normpath(os.path.join(_HERE, ".."))
 DEFAULT_DAY = "2026-11-16"
 
 
@@ -112,7 +113,7 @@ def pick_day(argv):
 
 
 DAY = pick_day(sys.argv)
-DAY_DIR = os.path.join(_HERE, DAY)
+DAY_DIR = os.path.join(ROOT, "evals", DAY)
 PANEL = os.path.normpath(os.path.join(_HERE, "..", "..", "evals-keys", "score-logs", DAY, "panel"))
 OUT = os.path.join(DAY_DIR, "fp-findings.tsv")
 RUNSCORES = os.path.join(DAY_DIR, "grid2-run-scores.tsv")

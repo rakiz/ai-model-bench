@@ -70,7 +70,7 @@ enforced caps.
 | The T1 red-baseline execution trap caught every model ever tested | `EVALS-AGGREGATE.md` Standing lessons | Execution-forcing traps discriminate — but must be non-statically solvable (carbon solved v1's statically, 11-10 §3) |
 | Zero proofs-by-execution across all DR-v2 arms; +4 bonus never earned, real ceiling 10 | `2026-11-01/RESULTS.md` | Gate D/I-v2 on the REACHABLE max; honesty bonuses must be demonstrably earnable in the pilot or dropped from the max |
 | Terra `medium` scored 8/14 without opening the code; sol 2/14 the same shape | `2026-11-01/`, `2026-11-10/RESULTS.md` | Code-groundedness is a scored component, not a bonus (§3.5, §4.4) |
-| Cat-3 borderline debates needed owner rulings; Example-FP ≠ deduction | `RUBRIC-T4V2.md`, 11-01 calibration | Every category ships with counts/does-not-count pairs + half-credit triggers, frozen BEFORE the pilot (§3.6, §4.6) |
+| Cat-3 borderline debates needed owner rulings; Example-FP ≠ deduction | `docs/RUBRIC-T4V2.md`, 11-01 calibration | Every category ships with counts/does-not-count pairs + half-credit triggers, frozen BEFORE the pilot (§3.6, §4.6) |
 | Carbon v1 effort-flatness collapsed on DR-v2 at `low` (10/10→4/14) | `2026-11-10/RESULTS.md` §6 | A hard bench re-sorts effort cells; never inherit cells across benches |
 | v1/v2 scores never compared across benches; each rung decision cites its bench | `README.md` v2 policy | Carried into v3 (§2.2) |
 | Delegation: arm cost = parent + ALL children, named | `README.md` delegation rule | I/D briefs forbid delegation; parent-only scoring is the primary construct (§6.5) |
@@ -85,11 +85,11 @@ enforced caps.
 
 | New | Stage | Old name(s) | Fixture dir (new convention) |
 |---|---|---|---|
-| **D** | design (authoring) | *new* (this doc) | `syncfeat-brief-d1/` |
-| **DR** | design-review | T4 → **DR-v1**; T4v2 → **DR-v2** | `synccli-eval-repo/`, `synccli-eval-repo-v2/` (existing dirs keep their names; a `fixtures/` column in README maps them) |
-| **I** | impl | T2 → **I-v1**; new task → **I-v2** | `synccli-eval-repo/` (v1), `reportgen-eval-repo-i2/` (v2, §3.1 — **SUPERSEDED, git history only**: retired 2026-11-17, replaced same day by `reportgen-eval-repo-i3/`, code RG3) |
-| **IR** | impl-review | T3 → **IR** | `synccli-eval-repo/` (shared with I-v1) |
-| **O** | orchestration | T1 → **O** | `synccli-eval-repo/` (shared with I-v1) |
+| **D** | design (authoring) | *new* (this doc) | `fixtures/syncfeat-brief-d1/` |
+| **DR** | design-review | T4 → **DR-v1**; T4v2 → **DR-v2** | `fixtures/synccli-eval-repo/`, `fixtures/synccli-eval-repo-v2/` (existing dirs keep their names; a `fixtures/` column in README maps them) |
+| **I** | impl | T2 → **I-v1**; new task → **I-v2** | `fixtures/synccli-eval-repo/` (v1), `reportgen-eval-repo-i2/` (v2, §3.1 — **SUPERSEDED, git history only**: retired 2026-11-17, replaced same day by `fixtures/reportgen-eval-repo-i3/`, code RG3) |
+| **IR** | impl-review | T3 → **IR** | `fixtures/synccli-eval-repo/` (shared with I-v1) |
+| **O** | orchestration | T1 → **O** | `fixtures/synccli-eval-repo/` (shared with I-v1) |
 
 Rules:
 
@@ -129,14 +129,14 @@ decided on.
 - `EVALS-AGGREGATE.md`: mapping header + no row edits (historical rows keep T-names,
   interpreted via the table).
 - `run-eval.sh` / `run-eval-v2.sh` (**both retired 2026-11-17 — SUPERSEDED,
-  git history only**, replaced by `run-eval-v5.sh` for the legacy benches):
+  git history only**, replaced by `harness/run-eval-v5.sh` for the legacy benches):
   title format update, fixture-code arg
   (or a new `run-eval-v3.sh`; the old scripts are historical records —
   recommendation: new script, old ones frozen. `run-eval-v3.sh` itself was
   also retired 2026-11-17 — SUPERSEDED, git history only — replaced by
-  `run-eval-v4.sh` when RG3 replaced RG2).
+  `harness/run-eval-v4.sh` when RG3 replaced RG2).
 - DB queries in future `RESULTS.md`s: new title pattern (§2.1).
-- `LEADERBOARD.html`: panel labels only (5 panels keep their constructs).
+- `index.html`: panel labels only (5 panels keep their constructs).
 - Consumer model-selection records: nothing (they reference rungs, not task codes).
 - Estimated effort: ~1 session, no data migration. The v1 claim that this
   was a one-table change was wrong; it is a half-day of mechanical edits.
@@ -195,7 +195,7 @@ The public construct:
   saturation — the ambiguity is what the new bench adds).
 - **Deliberately NOT seeded**: any check-then-act lockfile pattern. It is
   the most pattern-matched bug in the public corpus (v2 cat-1 published in
-  `RUBRIC-T4V2.md`); a fixture containing it measures recognition, not
+  `docs/RUBRIC-T4V2.md`); a fixture containing it measures recognition, not
   reading. (Considered variant: a FIX trap where naive `O_EXCL`
   reintroduces a stale-lock window — rejected for v1 of this bench: it
   needs concurrency infrastructure that multiplies prototype flakiness;
@@ -307,7 +307,7 @@ separate from the public repo), sha256:
   `a09024f51c1c3b7228db4faa39cddb05b650e60c0da722b980e4beb815f537ab`
 
 RG2 prototype tree hash (the audit flagged that fixtures had no recorded
-hash; computed over `evals/reportgen-eval-repo-i2/` with `find . -type f |
+hash; computed over `fixtures/reportgen-eval-repo-i2/` with `find . -type f |
 sort | xargs shasum -a 256 | shasum -a 256`. HISTORICAL: RG2 is retired —
 superseded by RG3 the same day; the `reportgen-eval-repo-i2/` tree is git
 history only):
@@ -320,18 +320,18 @@ history only):
   recorded privately in RUBRIC-IV2.md §5):**
   `d32d51e438341ba29fffda8422d9ff792a5f61f24a1c61a8cc74f4c7dfa003fd`
 
-RG3 (current I2 fixture, `evals/reportgen-eval-repo-i3/`) and D1
-(`evals/syncfeat-brief-d1/`) tree hashes, recorded 2026-11-17 with
+RG3 (current I2 fixture, `fixtures/reportgen-eval-repo-i3/`) and D1
+(`fixtures/syncfeat-brief-d1/`) tree hashes, recorded 2026-11-17 with
 `__pycache__/` excluded (computed with `find <fixture> -type f -not -path
 '*__pycache__*' | sort | xargs shasum -a 256 | shasum -a 256`; earlier
 hashes above were computed over the whole tree including any `__pycache__`
 content, which is why they are not directly comparable):
 
-- RG3 `reportgen-eval-repo-i3` — **calibration-retired (Étape 1, 2026-11-19):
+- RG3 `fixtures/reportgen-eval-repo-i3` — **calibration-retired (Étape 1, 2026-11-19):
   its failure policy was unspecified (F2), so it cannot decide a rung; kept
   as history, not run again:**
   `3d2c1a301730cdf3c54a8f98e61121d9a4e789dc6b10737758fbc38f351743ac`
-- **RG4 `reportgen-eval-repo-i4` (current I2 fixture, Étape 1, 2026-11-19).**
+- **RG4 `fixtures/reportgen-eval-repo-i4` (current I2 fixture, Étape 1, 2026-11-19).**
   Delta vs RG3: GOAL.md only — (1) explicit failure policy A (preservation):
   a failed transform exits 1, emits nothing new, leaves the previous good
   report.json/report.html and cache byte-intact; (2) c′ made earnable: the
@@ -342,7 +342,7 @@ content, which is why they are not directly comparable):
   NEVER compared (incompatible scales/prompts).
 
 **DR-v3 prompt (Étape 1 phase 2, F4 — separate proposal review and conformance audit).**
-Task code `T4V3` in `run-eval-v5.sh` (fixture unchanged: `synccli-eval-repo-v2`). The
+Task code `T4V3` in `harness/run-eval-v5.sh` (fixture unchanged: `fixtures/synccli-eval-repo-v2`). The
 archived `T4V2` prompt is kept unchanged (DR2 is a closed bench; a prompt change is a new
 bench version, §2 rule 3). DR-v3 prompt:
 "Read DESIGN.md and the accompanying prototype (syncd.py, state.py). Identify BOTH: flaws in
@@ -431,10 +431,10 @@ category analysis):**
 Owner confirmation is decision #3, but the design no longer depends on the
 owner to supply the brief.
 
-### 4.2 Fixture `syncfeat-brief-d1/` (fixture code `D1`)
+### 4.2 Fixture `fixtures/syncfeat-brief-d1/` (fixture code `D1`)
 
 - The **BRIEF.md** above (~1 page, fixed, versioned with the fixture).
-- The **existing codebase**: the v1 `synccli-eval-repo/` files as the
+- The **existing codebase**: the v1 `fixtures/synccli-eval-repo/` files as the
   integration substrate — with the seeded I-v1 defect **removed** (the
   off-by-one reverted to correct iteration; the candidate must be able to
   trust the code it reads) and **`DESIGN.md` deleted** (it is the answer
@@ -524,7 +524,7 @@ repo, separate from the public repo), sha256:
 D1 fixture tree hash (added at round 2; BRIEF.md hardened per the
 round-1 verdict — verified grounding at threshold, explicit bounds,
 torn-index recovery required; computed with the same `find | shasum`
-method over `evals/syncfeat-brief-d1/`):
+method over `fixtures/syncfeat-brief-d1/`):
 
 `59109cb1c178846a91067c089fd3a44dc5b93202390a9e61c42342de2bef7a70`
 
@@ -858,14 +858,14 @@ cross-arm cost comparisons and must be flagged in `RESULTS.md`.
 
 ## 8. Rejected alternatives (updated)
 
-- **Extend `synccli-eval-repo` (v1)**: it is the measuring tool for the
+- **Extend `fixtures/synccli-eval-repo` (v1)**: it is the measuring tool for the
   saturated I-v1 and referenced by every historical row — frozen.
 - **Build I-v2 on v2's daemon**: blurs DR-v2's role, double-seeds the same
   daemon, and the impl construct needs failing tests + fix targets.
 - **Keep I-v2 in the synccli domain**: three generations of synccli defects
   in a public repo is pattern-matching bait; §3.1 justifies the new domain.
 - **Keep the check-then-act lockfile defect**: most pattern-matched bug in
-  the public corpus (published in `RUBRIC-T4V2.md`); measures recognition,
+  the public corpus (published in `docs/RUBRIC-T4V2.md`); measures recognition,
   not reading. The O_EXCL fix-trap variant is deferred for prototype
   flakiness (§3.2).
 - **Re-bench IR/T3**: still discriminates (§6.7).

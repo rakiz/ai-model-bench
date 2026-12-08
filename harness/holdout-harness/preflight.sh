@@ -40,7 +40,7 @@ HOSTS=(api.invalid.example api.test.invalid)
 "$HERE/holdout-ca.sh" "$CAMP" "${HOSTS[@]}" >/dev/null || { say FAIL "setup: campaign CA"; exit 1; }
 "$HERE/holdout-ca.sh" "$UPCA" upstream-ca api.test.invalid >/dev/null || { say FAIL "setup: upstream CA"; exit 1; }
 export HOLDOUT_CAMP_DIR="$CAMP"
-"$HERE/holdout-arm.sh" prepare "$ARM" "$REPO/dev-workflow-kit/evals/heldout-impl-sp2" "$PORT" >/dev/null || { say FAIL "setup: arm prepare failed"; exit 1; }
+"$HERE/holdout-arm.sh" prepare "$ARM" "$HERE/../../fixtures/heldout-impl-sp2" "$PORT" >/dev/null || { say FAIL "setup: arm prepare failed"; exit 1; }
 eval "$("$HERE/holdout-arm.sh" paths "$ARM")"
 trap 'cleanup' EXIT
 
@@ -93,7 +93,7 @@ HB="$ARM_TMP/hb-arm"
 "$HERE/holdout-heartbeat.sh" "$HB" 1 & HBP=$!
 sleep 3; kill $HBP 2>/dev/null; wait $HBP 2>/dev/null
 if [ -s "$HB" ]; then say PASS "A7a per-arm poller heartbeat written"; else say FAIL "A7a per-arm poller heartbeat missing"; fi
-if python3 -B "$REPO/dev-workflow-kit/evals/run-campaign.py" --poller-selftest >/dev/null 2>&1; then
+if python3 -B "$HERE/../run-campaign.py" --poller-selftest >/dev/null 2>&1; then
   say PASS "A7b campaign-level kill poller heartbeat (run-campaign.py --poller-selftest)"
 else say FAIL "A7b campaign-level kill poller heartbeat missing"; fi
 
@@ -125,7 +125,7 @@ if [ "$LIVE" = 1 ]; then
   sleep 1
   if ! kill -0 "$LIVE_PROXY_PID" 2>/dev/null; then say FAIL "setup: live proxy refused to start: $(cat "$ARM_TMP/proxy-live.err")"; exit 1; fi
   ARMLIVE="$ARM-LIVE"
-  "$HERE/holdout-arm.sh" prepare "$ARMLIVE" "$REPO/dev-workflow-kit/evals/heldout-impl-sp2" "$LIVE_PORT" >/dev/null \
+  "$HERE/holdout-arm.sh" prepare "$ARMLIVE" "$HERE/../../fixtures/heldout-impl-sp2" "$LIVE_PORT" >/dev/null \
     || { say FAIL "setup: live arm prepare failed"; exit 1; }
   eval "$("$HERE/holdout-arm.sh" paths "$ARMLIVE")"
   X2() { "$HERE/holdout-arm.sh" exec "$ARMLIVE" -- "$@"; }

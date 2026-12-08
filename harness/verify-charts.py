@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""verify-charts.py — dot-by-dot audit of LEADERBOARD.html against grid2-scores.csv.
+"""verify-charts.py — dot-by-dot audit of index.html against grid2-scores.csv.
 
-Parses the 5 SVGs in the #charts section of LEADERBOARD.html, recomputes each
+Parses the 5 SVGs in the #charts section of index.html, recomputes each
 dot's expected (x, y, color, fill) from the score CSV using the SAME math as
 gen-charts.py (imported, not duplicated: log-x by cost column, linear-y by
 score, uniform grey fill, filled/hollow by run count), and asserts
@@ -314,11 +314,11 @@ def check_context_profile(html, failures):
     the store's drift is REPORTED, never a failure). Returns the number of drawn curves."""
     import importlib.util
     if not os.path.exists(gc.CP_TSV):
-        failures.append("context-profile: TSV missing - regenerate with evals/context-profile.py")
+        failures.append("context-profile: TSV missing - regenerate with harness/context-profile.py")
         return 0
     start = html.find('<section id="context-profile">')
     if start < 0:
-        failures.append("context-profile: section missing from LEADERBOARD.html")
+        failures.append("context-profile: section missing from index.html")
         return 0
     end = html.find('<section id="codes">', start)
     published = html[start:end]

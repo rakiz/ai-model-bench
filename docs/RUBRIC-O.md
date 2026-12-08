@@ -1,6 +1,6 @@
 # RUBRIC-O v2 — orchestration score (/8)
 
-Applies to the O bench (fixture `synccli-eval-repo`, prompt: produce an execution
+Applies to the O bench (fixture `fixtures/synccli-eval-repo`, prompt: produce an execution
 plan, text-only). Replaces the categorical PASS/PARTIAL/FAIL verdict (those runs
 are re-scored with this rubric from their saved texts; texts lost = re-run, never
 guessed).

@@ -1,8 +1,10 @@
 import csv, html, math, os, re
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
-PATH = os.path.join(_HERE, "LEADERBOARD.html")
-CSVPATH = os.path.join(_HERE, "2026-11-16", "grid2-scores.csv")  # I2-RG4 + DR-v3 + H4-folded D columns (Etape 1 phase 4)
+ROOT = os.path.normpath(os.path.join(_HERE, ".."))
+EVALS = os.path.join(ROOT, "evals")
+PATH = os.path.join(ROOT, "index.html")
+CSVPATH = os.path.join(EVALS, "2026-11-16", "grid2-scores.csv")  # I2-RG4 + DR-v3 + H4-folded D columns (Etape 1 phase 4)
 
 W, H = 1200, 540
 L, R, T, B = 80, 60, 30, 60
@@ -61,7 +63,7 @@ BENCHES = [
 ]
 
 
-RUNOPS = os.path.join(_HERE, "2026-11-16", "run-ops.tsv")  # build-ops.py output (keyed DB + TSV)
+RUNOPS = os.path.join(EVALS, "2026-11-16", "run-ops.tsv")  # build-ops.py output (keyed DB + TSV)
 GRID_FROM = "2026-11-16"   # costs come from the same campaign as the scores
 COLBENCH = {"O8": "O", "IR": "IR", "DR2": "DR2", "I2-RG4": "I2-RG4", "D": "D"}  # CSV column -> run-ops bench
 
@@ -160,8 +162,8 @@ def parse_fp(note, bench):
     return int(m.group(1)) if m else None
 
 
-FF_PATH = os.path.join(_HERE, "2026-11-16", "fp-findings.tsv")     # extract-fp-findings.py output
-RUNSCORES = os.path.join(_HERE, "2026-11-16", "grid2-run-scores.tsv")
+FF_PATH = os.path.join(EVALS, "2026-11-16", "fp-findings.tsv")     # extract-fp-findings.py output
+RUNSCORES = os.path.join(EVALS, "2026-11-16", "grid2-run-scores.tsv")
 
 # The project's divergence thresholds (aggregate-panel.py:26-27,413): a reader
 # spread of at least 1 point on IR, 2 on DR2, is scorer disagreement.
@@ -647,7 +649,7 @@ def ops_section_html():
 # Numbers come from context-profile.py (the committed TSV, a point-in-time snapshot of a
 # live store); this renders them only. Verify-charts regenerates this section from the TSV
 # and compares it byte-for-byte with the published one (all cells, all points).
-CP_TSV = os.path.join(_HERE, "context-profile.tsv")
+CP_TSV = os.path.join(EVALS, "context-profile.tsv")
 CP_BUCKETS = ["0-50K", "50-100K", "100-200K", "200-400K", "400-800K", "800K-1M"]
 CP_REP = [22_400, 70_700, 141_400, 282_800, 565_700, 894_400]  # geometric midpoints (x position)
 CP_PROVIDER = {"github-copilot": "copilot", "fireworks-ai": "fireworks", "ai-gateway-misc": "gateway"}
@@ -810,7 +812,7 @@ def cp_footnote(excluded):
 
 def cp_snapshot_text(meta):
     if not meta:
-        return "Snapshot identity missing from the TSV (regenerate with evals/context-profile.py)."
+        return "Snapshot identity missing from the TSV (regenerate with harness/context-profile.py)."
     return (f"Snapshot: generated {meta.get('generated', '?')}, store at {meta.get('messages_total', '?')} "
             f"messages, newest message {meta.get('newest', '?')}; {meta.get('over_1m_messages', '?')} messages above 1M context "
             f"not bucketed. The store is live: verify-charts reports its drift from this snapshot.")
@@ -877,7 +879,7 @@ def context_profile_section(curves=None, conc=None, excluded=None, meta=None):
         'with prices and tier taken from the opencode model catalog, and only for models whose catalog prices reproduce the recorded cost (gate: median error at most 1%). '
         'Cache-write is removed because it is a premium on new cache entries, about 8% of 0-50K context (median across the four copilot-claude curves); '
         'the owner formula without that removal is in the TSV (implied_incl_cachewrite_usd_per_mtok). '
-        f'{html.escape(cp_snapshot_text(meta))} Regenerate with <code>evals/context-profile.py</code>.</p>',
+        f'{html.escape(cp_snapshot_text(meta))} Regenerate with <code>harness/context-profile.py</code>.</p>',
         context_profile_svg(curves),
         '<p class="note">Log-log. Dashed line = 100K. Buckets with too few recorded requests (fewer than 30) are not drawn (n.v.). Hover a point for its exact values.</p>',
         f'<p class="note">{html.escape(cp_footnote(excluded))}</p>',
@@ -899,7 +901,7 @@ def patch_context_profile(src):
 
 def build_and_write():
     if not os.path.exists(CP_TSV):
-        raise SystemExit("context-profile: TSV missing - regenerate with evals/context-profile.py "
+        raise SystemExit("context-profile: TSV missing - regenerate with harness/context-profile.py "
                          "(the #context-profile section needs it)")
     blocks = []
     blocks.append('<section id="charts">\n<h2>Charts — score by decision bench</h2>\n<p class="note">Each dot is one measured model&times;effort cell, read directly from the score CSV (dots = measured cells; not measured / DNF / categorical cells have no dot). Left = cheaper per task, up = higher score. All arms use the same grey fill; hollow ring = single valid run (*). <strong>~</strong> = one scorer family (the cell was scored by one family only). Dashed line = best trade-off frontier: no other model is both cheaper and better.</p>')

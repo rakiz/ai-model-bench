@@ -16,6 +16,7 @@ if [ $# -lt 2 ]; then
 fi
 TASK=$1; MODEL=$2; VARIANT=${3:-}; RUN_TAG=${4:-}
 EVAL_DIR="$(cd "$(dirname "$0")" && pwd)"
+FIXTURES="$(cd "$EVAL_DIR/../fixtures" && pwd)"
 WORK="${TMPDIR:-/tmp}/bench-v3-legacy-$$"
 TIMEOUT_SECS="${EVAL_TIMEOUT_SECS:-900}"
 if [ -z "${EVAL_TIER:-}" ] && [ -z "${EVAL_ARM_CAP:-}" ]; then
@@ -63,7 +64,7 @@ command -v sqlite3 >/dev/null 2>&1 || { echo "preflight: sqlite3 missing" >&2; e
 sqlite3 "$OC_DB" "SELECT cost, parent_id FROM session LIMIT 1;" >/dev/null 2>&1 \
   || { echo "preflight: session table lacks cost/parent_id" >&2; exit 1; }
 
-cp -R "$EVAL_DIR/$FIXTURE" "$WORK"
+cp -R "$FIXTURES/$FIXTURE" "$WORK"
 
 kill_arm() {
   pkill -TERM -P "$OPENCODE_PID" 2>/dev/null || true

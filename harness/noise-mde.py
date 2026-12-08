@@ -29,7 +29,7 @@ import sys
 _HERE = os.path.dirname(os.path.abspath(__file__))
 DAY = "2026-11-20"
 DEFAULT_PANEL = os.path.normpath(os.path.join(_HERE, "..", "..", "evals-keys", "score-logs", DAY, "panel-noise"))
-DEFAULT_OUT = os.path.join(_HERE, DAY)
+DEFAULT_OUT = os.path.join(os.path.normpath(os.path.join(_HERE, "..")), "evals", DAY)
 BENCHES = ["O", "IR", "DR2", "I2-RG4", "D"]
 FAMILIES = ["glm", "minimax"]
 RUNS_PER_BENCH = 4

@@ -39,12 +39,14 @@ import re
 import subprocess
 import sys
 
-ROOT = os.path.dirname(os.path.abspath(__file__))
+_HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.normpath(os.path.join(_HERE, ".."))
+ROOT = os.path.join(REPO, "evals")
 BASE = os.path.join(ROOT, "2026-11-16")
 RUNS = os.path.join(BASE, "runs")
 ROUND2 = os.path.join(ROOT, "2026-11-12", "raw-round2")
-PRISTINE_I2 = os.path.join(ROOT, "reportgen-eval-repo-i3")   # RG3 (archived protocol)
-PRISTINE_I4 = os.path.join(ROOT, "reportgen-eval-repo-i4")   # RG4 (Étape 1, policy A)
+PRISTINE_I2 = os.path.join(REPO, "fixtures", "reportgen-eval-repo-i3")   # RG3 (archived protocol)
+PRISTINE_I4 = os.path.join(REPO, "fixtures", "reportgen-eval-repo-i4")   # RG4 (Étape 1, policy A)
 OC_DB = os.path.expanduser("~/.local/share/opencode/opencode.db")
 
 # runner code / session-title bench -> decision bench code

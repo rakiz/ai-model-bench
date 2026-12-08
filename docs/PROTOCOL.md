@@ -1,18 +1,18 @@
 # EVAL PROTOCOL — how this bench measures models (stable contract, do not improvise)
 
 > This file is the single source of truth for the eval machinery. Every new
-> session MUST read it before touching `LEADERBOARD.html`, the runners, or
+> session MUST read it before touching `index.html`, the runners, or
 > launching runs. Last amended: 2026-11-21 (collapse exemption, §5(e); Étape 5 noise fold, §5(e)/§5(b); findings-vs-FP chain step, §3/§6).
 
 ## 1. The five decision benches
 
 | Code | Task | Fixture | Runner | Scale |
 |---|---|---|---|---|
-| O | Orchestration: grounded plan, pipeline agents, verifiable criteria, red-baseline trap | `synccli-eval-repo` (2-commit history recreated) | `run-eval-v5.sh T1` | **/8**: baseline 2 + grounding 2 + agents 2 + criteria 2 − 3/hallucination (v2 rubric; runs scored PASS/PARTIAL/FAIL before 11-16 are re-scored from logs; lost texts are RE-RUN, never left categorical) |
-| IR | Impl review: 3 seeded defects + bonus − FPs | `synccli-eval-repo` | `run-eval-v5.sh T3` | n/3 (+2 max bonus) |
-| DR2 | Design review (bench v2 → v3 T4V3) | `synccli-eval-repo-v2` | `run-eval-v5.sh T4V3` | /14 — v2 (T4V2) cells remain attached to v2, never compared across versions (§2 rule 3) |
-| I2 | Impl, bench v3 (4 seeded defects + regression tests) | `reportgen-eval-repo-i4` (RG4; `reportgen-eval-repo-i3` during RG3) | `run-eval-v4.sh IV2` | /14 |
-| D | Design authoring, bench v3 (4 execution-revealed hazards in snaputil.py) | `syncfeat-brief-d1` | `run-eval-v4.sh D1` | /11 |
+| O | Orchestration: grounded plan, pipeline agents, verifiable criteria, red-baseline trap | `fixtures/synccli-eval-repo` (2-commit history recreated) | `harness/run-eval-v5.sh T1` | **/8**: baseline 2 + grounding 2 + agents 2 + criteria 2 − 3/hallucination (v2 rubric; runs scored PASS/PARTIAL/FAIL before 11-16 are re-scored from logs; lost texts are RE-RUN, never left categorical) |
+| IR | Impl review: 3 seeded defects + bonus − FPs | `fixtures/synccli-eval-repo` | `harness/run-eval-v5.sh T3` | n/3 (+2 max bonus) |
+| DR2 | Design review (bench v2 → v3 T4V3) | `fixtures/synccli-eval-repo-v2` | `harness/run-eval-v5.sh T4V3` | /14 — v2 (T4V2) cells remain attached to v2, never compared across versions (§2 rule 3) |
+| I2 | Impl, bench v3 (4 seeded defects + regression tests) | `fixtures/reportgen-eval-repo-i4` (RG4; `fixtures/reportgen-eval-repo-i3` during RG3) | `harness/run-eval-v4.sh IV2` | /14 |
+| D | Design authoring, bench v3 (4 execution-revealed hazards in snaputil.py) | `fixtures/syncfeat-brief-d1` | `harness/run-eval-v4.sh D1` | /11 |
 
 Retired benches (never cited in a decision): I-v1 (T2), DR-v1 (T4), I-v2/RG2 (superseded by RG3 same day).
 
@@ -22,8 +22,8 @@ never deleted, only compressed.
 
 Private answer keys live in the SEPARATE local repo `../evals-keys/`
 (current: RUBRIC-IV2-RG4.md, RUBRIC-D1-v3.md; the v3-era names RUBRIC-IV2-RG3.md,
-RUBRIC-D1-v2.md are superseded, kept as trace — BENCH-V3-DESIGN.md:340, :353) —
-never in this public repo; grep for leakage before campaigns (§3.8 of BENCH-V3-DESIGN.md).
+RUBRIC-D1-v2.md are superseded, kept as trace — docs/BENCH-V3-DESIGN.md:340, :353) —
+never in this public repo; grep for leakage before campaigns (§3.8 of docs/BENCH-V3-DESIGN.md).
 
 ## 2. Measurement rules (frozen — consistency beats cleverness)
 
@@ -80,17 +80,17 @@ never in this public repo; grep for leakage before campaigns (§3.8 of BENCH-V3-
   re-run that consumer's config sync on every machine running it (deployed
   agents are injected copies, never links — a skipped sync leaves stale
   assignments).
-- Ops layer is part of the standard regeneration: `build-ops.py` -> `2026-11-16/run-ops.tsv` (cost, delivery, latency and tokens per run, keyed DB reads), then `extract-fp-findings.py` -> `<DAY>/fp-findings.tsv` (per-run findings and false-positive counts of the IR/DR2 scorer panel; numeric counts + log:line evidence only, never rubric text), then `gen-charts.py` (score charts, `#ops`, operations column) and `build-matrix.py`; `verify-charts.py` must pass.
-- `extract-fp-findings.py` reads the PRIVATE repo (`../../evals-keys/score-logs/<date>/panel/`), so it only runs where that repo is present; the TSV it writes is the public artifact (numbers + `file:line` evidence) and is regenerated from the private logs, never copied from them. A missing TSV degrades the charts to the note-derived FP only (no crash).
+- Ops layer is part of the standard regeneration: `harness/build-ops.py` -> `2026-11-16/run-ops.tsv` (cost, delivery, latency and tokens per run, keyed DB reads), then `harness/extract-fp-findings.py` -> `<DAY>/fp-findings.tsv` (per-run findings and false-positive counts of the IR/DR2 scorer panel; numeric counts + log:line evidence only, never rubric text), then `harness/gen-charts.py` (score charts, `#ops`, operations column) and `harness/build-matrix.py`; `harness/verify-charts.py` must pass.
+- `harness/extract-fp-findings.py` reads the PRIVATE repo (`../../evals-keys/score-logs/<date>/panel/`), so it only runs where that repo is present; the TSV it writes is the public artifact (numbers + `file:line` evidence) and is regenerated from the private logs, never copied from them. A missing TSV degrades the charts to the note-derived FP only (no crash).
 - Costs via session titles `eval-<date>-*` (parent + children roll-up,
   `grid2-costs.tsv`). Status per run: `<date>/logs/grid*/_status.txt`.
 - After the grid: score everything (fresh scorer per run, rubric-strict),
   fold into EVALS-AGGREGATE.md (the aggregate) + `<date>/RESULTS.md` (the detail),
   then regenerate the HTML (below). Double-scoring (§5.2) when budget allows.
 
-## 4. LEADERBOARD.html — structure (DO NOT restructure or delete sections)
+## 4. index.html — structure (DO NOT restructure or delete sections)
 
-`evals/LEADERBOARD.html` is the rendered summary of the corpus (3,098 lines at
+`index.html` is the rendered summary of the corpus (3,098 lines at
 the 2026-12-08 regeneration). Current section order:
 
 1. `#charts` — five scatter SVGs, one per decision bench (O, D, DR-v2, I2-RG4,
@@ -114,16 +114,16 @@ the 2026-12-08 regeneration). Current section order:
 8. `#method` — the trace chain and the one-bench-per-score rule.
 
 **Regeneration procedure (the part that keeps getting broken):**
-- Chart data and chart text live in `evals/gen-charts.py` (BENCHES, CHARTS and
-  the note arrays) — edit data there, then run `python3 gen-charts.py`; it
+- Chart data and chart text live in `harness/gen-charts.py` (BENCHES, CHARTS and
+  the note arrays) — edit data there, then run `python3 harness/gen-charts.py`; it
   rewrites `#charts` and `#ops` and re-inserts `#context-profile` from
   `evals/context-profile.tsv` (a point-in-time snapshot written by
-  `evals/context-profile.py` from the local opencode session store).
-- `build-matrix.py` rewrites the `#matrix` tbody from `grid2-scores.csv`;
+  `harness/context-profile.py` from the local opencode session store).
+- `harness/build-matrix.py` rewrites the `#matrix` tbody from `grid2-scores.csv`;
   `#codes`, `#what`, `#keptout` and `#method` are hand-edited in place. Never
   regenerate the whole file, never `git checkout` a dirty tree, never delete
   sections to "simplify". History belongs in `EVALS-AGGREGATE.md`.
-- `python3 evals/verify-charts.py` must print OK (dots, tooltips, ops and
+- `python3 harness/verify-charts.py` must print OK (dots, tooltips, ops and
   context-profile audit) after any regeneration.
 - Every bench score shown must trace through the chain: **grid2-scores.csv
   (cell) → grid2-run-scores.tsv (per-run rows) → runs.tar.gz + campaign logs
@@ -204,11 +204,11 @@ argued after the fact.
   benches (campaign `noise-haiku-2026-11-20`, 20/20 delivered), scored by a
   2-family panel (glm high + minimax m3p1; no claude-family scorer, since the
   runs are claude-family). Evidence: `evals/2026-11-20/noise-mde.tsv`,
-  `evals/2026-11-20/noise-runs.tsv`, script `evals/noise-mde.py`, scorer logs in
+  `evals/2026-11-20/noise-runs.tsv`, script `harness/noise-mde.py`, scorer logs in
   the private repo `score-logs/2026-11-20/panel-noise/`. **This is a
   haiku-default meter at n=4: per-model dependence is unknown until re-measured
   on another model.**
-- *Convention.* n=4 runs, df=3. MDE values come from `noise-mde.py`, which is
+- *Convention.* n=4 runs, df=3. MDE values come from `harness/noise-mde.py`, which is
   conservative-high per its docstring.
 - *Operative gate per bench:*
   - **D (/11):** MDE = **1.0 pt** (the only usable non-degenerate estimate;
@@ -241,31 +241,31 @@ argued after the fact.
 
 Run the steps in order. A step that fails stops the campaign; do not skip ahead.
 
-1. **Write the campaign file** (`<stem>.json`, schema in `run-campaign.py`
+1. **Write the campaign file** (`<stem>.json`, schema in `harness/run-campaign.py`
    docstring; the worked example `campaign-example.json` was retired to git
    history, the pre-cleanup commits of this repository): arms, per-arm `cap`, `budget_usd`.
    The total of caps must fit the owner's cap. Never exceed it; never raise it
    without a new owner go.
-2. **Validate, then launch**: `python3 run-campaign.py <stem>.json --self-check`
+2. **Validate, then launch**: `python3 harness/run-campaign.py <stem>.json --self-check`
    (no launch, checks the file, the runners, the DB preflight), then
-   `python3 run-campaign.py <stem>.json`. Outputs: `<stem>.status.txt`
+   `python3 harness/run-campaign.py <stem>.json`. Outputs: `<stem>.status.txt`
    (one line per arm attempt: time, job, arm, status, campaign spend) and
    `<stem>.logs/`. The runners capture each final report into the run dir
    (A1); a missing report is a DNF re-run signal, never a scored 0.
    The campaign date must be today (runner titles use `date +%F`).
-3. **`build-ops.py`** -> `<DAY>/run-ops.tsv` (DAY is hard-coded in the script:
+3. **`harness/build-ops.py`** -> `<DAY>/run-ops.tsv` (DAY is hard-coded in the script:
    currently `2026-11-16`; cost, delivery, latency, tokens).
 4. **Panel scoring**: a scorer of a run's family is never used on that family's
    runs (self-family excluded). Blinded per-candidate dirs once Étape 3 lands;
    until then, the unblinding limits of §5 apply and are recorded.
-5. **`aggregate-panel.py`** -> panel scores (divergence rules per bench).
-6. **`extract-fp-findings.py`** -> `<DAY>/fp-findings.tsv` (per-run findings
+5. **`harness/aggregate-panel.py`** -> panel scores (divergence rules per bench).
+6. **`harness/extract-fp-findings.py`** -> `<DAY>/fp-findings.tsv` (per-run findings
    and FP counts of the IR/DR2 panel, numeric only; reads the PRIVATE score
    logs, so it needs `../evals-keys/`; a reading that contradicts the official
    record is withheld, never published). DAY = argv[1], else `$EVAL_DAY`, else
    `2026-11-16`.
-7. **`build-matrix.py` + `gen-charts.py` + `verify-charts.py`** (must print OK).
-8. **`RESULTS.md` + the ledger fold** (`extract-runs.py` / runs ledger).
+7. **`harness/build-matrix.py` + `harness/gen-charts.py` + `harness/verify-charts.py`** (must print OK).
+8. **`RESULTS.md` + the ledger fold** (`harness/extract-runs.py` / runs ledger).
 9. **Close the campaign when superseded** (manual, no tool yet): append a closing
    line to the status file and keep the campaign file as the record.
 10. **No commit or push without the owner's explicit go on the shown diff.**
@@ -274,7 +274,7 @@ Run the steps in order. A step that fails stops the campaign; do not skip ahead.
 
 ## 7. THE NEXT-CAMPAIGN MANDATORY REQUIREMENTS (adopted from the Sol review)
 
-These gate the next decision campaign. Source and steps: `ROADMAP-METHODO.md`.
+These gate the next decision campaign. Source and steps: `docs/ROADMAP-METHODO.md`.
 
 - **Held-out fixtures.** The spec is pre-registered BEFORE any arm runs. The
   fixture author is not the results interpreter. Each held-out fixture is

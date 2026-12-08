@@ -33,7 +33,7 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-DAY = Path(__file__).resolve().parent / "2026-11-16"
+DAY = Path(__file__).resolve().parent.parent / "evals" / "2026-11-16"
 PANEL_DIR = DAY / "panel"
 RUNS_DIR = DAY / "runs"
 RUN_SCORES_TSV = DAY / "grid2-run-scores.tsv"

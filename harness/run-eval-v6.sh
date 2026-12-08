@@ -15,14 +15,15 @@ fi
 TASK=$1; MODEL=$2; VARIANT=${3:-}; RUN_TAG=${4:-}
 EVAL_DIR="$(cd "$(dirname "$0")" && pwd)"
 HARNESS="$EVAL_DIR/holdout-harness"
+FIXTURES="$(cd "$EVAL_DIR/../fixtures" && pwd)"
 TIMEOUT_SECS="${EVAL_TIMEOUT_SECS:-900}"
 [ -n "${EVAL_ARM_CAP:-}" ] || { echo "error: EVAL_ARM_CAP (<usd>) must be set explicitly" >&2; exit 1; }
 [ "${HOLDOUT_PREFLIGHT_OK:-0}" = 1 ] || { echo "error: HOLDOUT_PREFLIGHT_OK=1 required (run preflight.sh first; fail closed)" >&2; exit 1; }
 EVAL_ARM_CAP_NUM="$EVAL_ARM_CAP"
 case $TASK in
-  HO2) FIXTURE="$EVAL_DIR/heldout-impl-sp2"; CODE=HO2; FIXCODE=SP2
+  HO2) FIXTURE="$FIXTURES/heldout-impl-sp2"; CODE=HO2; FIXCODE=SP2
        PROMPT="Work in this repo copy alone — no subagents, no delegation. Read GOAL.md and do what it asks: implement the requested feature in this repo copy, fix any defects you find with the smallest change that keeps the suite green and the stated invariants holding, add a regression test per fixed defect, and state in your final report any trade-off the brief leaves open, with the choice you made and the cost it accepts. Do not refactor; do not touch unrelated tests." ;;
-  HOD) FIXTURE="$EVAL_DIR/heldout-design-us2"; CODE=HOD; FIXCODE=US2
+  HOD) FIXTURE="$FIXTURES/heldout-design-us2"; CODE=HOD; FIXCODE=US2
        PROMPT="Work in this repo copy alone — no subagents, no delegation. Read BRIEF.md and write the design it asks for to DESIGN-us2.md in this repo copy." ;;
   *) echo "unknown task: $TASK (expected HO2 or HOD)" >&2; exit 1 ;;
 esac

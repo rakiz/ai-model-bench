@@ -263,7 +263,7 @@ def parse_log(path):
 
 
 def build_log_text(log):
-    """Fallback deliverable text from a legacy-bench log: after the last
+    """Deliverable text recovered from a legacy-bench log: after the last
     chrome (tool-call / prompt) line, trailing runner noise removed."""
     t = strip_ansi(read_text(log["path"]))
     lines = t.splitlines()

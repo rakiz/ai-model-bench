@@ -63,7 +63,7 @@
 - Étape 1 : avant toute nouvelle campagne de sièges.
 - Étape 2 : construite à l'étape 1 (le held-out = la version propre de RG4/DR-v3).
 - Étape 3 : quand une décision de siège reposera sur < 1,5 pt d'écart.
-- Étape 4 : quand le roster est stable OU à la prochaine sortie majeure de modèles.
+- Étape 4 : quand la sélection de modèles est stable OU à la prochaine sortie majeure de modèles.
 - Étape 5 : refaire la mesure à chaque nouveau bench / avant toute décision de siège dans la bande 1,5–2,0 pt (done 2026-11-20 ; re-measure on new bench generations).
 
 ## Nuances from the review not carried verbatim (parked — address when relevant)
@@ -71,7 +71,7 @@
 These are sub-points of the original external review that are absent from the mapping above. They are parked here so they are not lost, and can be addressed when the occasion arises.
 
 1. **F3** — the review asked for feature correctness, defect repair, tests and reporting to be DISPLAYED as separate dimensions; the roadmap keeps a composite score with c′ winnable or re-weighted ≤1 instead.
-2. **F7 / Étape 4** — "family diversity is a hypothesis to test through joint error patterns, not a guarantee": this joint-error-pattern test is absent from Étape 4 — natural home: the Étape 3 seat rule or the Étape 5 stats.
+2. **F7 / Étape 4** — "family diversity is a hypothesis to test through joint error patterns, not a guarantee": this joint-error-pattern test is absent from Étape 4 — natural home: the Étape 3 model-selection rule or the Étape 5 stats.
 3. **Étape 3** — the review said "a manageable set of real tasks across several repositories, sizes, and difficulty levels"; the roadmap only carries varied sizes, not multi-repo. Also missing: "resolve disagreements at the component level".
-4. **F1** — the caveat that selecting a model's best effort overestimates how well the selection transfers is not carried explicitly (only partially covered by F7's seats ≠ capability docs, PROTOCOL §5(c)).
+4. **F1** — the caveat that selecting a model's best effort overestimates how well the selection transfers is not carried explicitly (only partially covered by F7's deployment-choice ≠ capability docs, PROTOCOL §5(c)).
 5. **F6** — the review asked for an explicit policy for retries and delegated labor; delegated children are already rolled up (PROTOCOL §2 r.4), but the retry policy remains unstated in the per-bench derivation.

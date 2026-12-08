@@ -2,14 +2,15 @@
 
 **Status: round 1 piloted 2026-11-12 — NO-GO (see `2026-11-12/RESULTS.md` §Verdict); round-2 rework applied 2026-11-12 (I-v2 reseed + mandated baseline step, D brief hardened, rubrics amended v1 in the private keys repo, commit `3bc5a6c` there, BEFORE any round-2 arm), §3.8 re-verified ×3 both directions; round-2 re-pilot (same 4 models per task) pending. Gates stay frozen (§5.3 + §9 decision #2).**
 
-**Supersession note (2026-11-12):** §9 decision #4 (FULL ROSTER fleet)
+**Supersession note (2026-11-12):** §9 decision #4 (FULL-FLEET scope)
 supersedes §1 item 4's "rung-relevant only" re-baseline recommendation and
 §6.1's option-A framing; §9 decision #6 (haiku INCLUDED, stage-2 cells)
 supersedes §6.2's haiku "skip" row.
 
 This document only proposes. No fixture is created, no `run-eval` script is
-touched, no `EVALS-AGGREGATE.md`/`README.md`/`roster/MODELS.md` row changes until the owner
-approves the open decisions at the end.
+touched, no `EVALS-AGGREGATE.md`/`README.md` row changes and no consumer
+model-selection record changes until the owner approves the open decisions at
+the end.
 
 **Leakage note (v2):** this is a public repo. Sections 3–5 deliberately do
 NOT enumerate the seeded-defect INSTANCES (locations, probe commands,
@@ -45,8 +46,8 @@ Four goals, one hard constraint:
    We design a multi-defect implementation task in a **new domain** (§3.1).
 2. **D (design authoring)** — the pipeline has an author task for impl (I)
    and critic tasks for design (DR) but no author task for design, yet the
-   global roster runs `cheap-design`, `strong-design`,
-   `strong-design-alternative` rungs (`roster/MODELS.md` grid). D measures a model
+   consumers run `cheap-design`, `strong-design`,
+   `strong-design-alternative` rungs (see a consumer's model-selection grid). D measures a model
    asked to *write* a design for a fully specified brief (§4) over an
    existing codebase, graded against a defect taxonomy + honesty bonus.
 3. **Naming** — rename the bench taxonomy to the work pipeline: design →
@@ -54,7 +55,7 @@ Four goals, one hard constraint:
    **D / DR / I / IR / O** with fixture-versioned directories and a
    migration table (§2). The migration cost is real (§2.3) and stated.
 4. **Re-baseline** — scoped, rung-relevant re-baseline (§6), not
-   whole-roster: the pilot alone must not unlock the full spend (§5.8).
+   whole-fleet: the pilot alone must not unlock the full spend (§5.8).
 
 **The hard constraint (owner):** the new tests MUST be calibrated — *"qu'on
 se retrouve pas avec un truc tout plat et des tokens gaspillés."* Section 5
@@ -136,7 +137,7 @@ decided on.
   `run-eval-v4.sh` when RG3 replaced RG2).
 - DB queries in future `RESULTS.md`s: new title pattern (§2.1).
 - `LEADERBOARD.html`: panel labels only (5 panels keep their constructs).
-- `roster/MODELS.md`: nothing (it references rungs, not task codes).
+- Consumer model-selection records: nothing (they reference rungs, not task codes).
 - Estimated effort: ~1 session, no data migration. The v1 claim that this
   was a one-table change was wrong; it is a half-day of mechanical edits.
 
@@ -163,7 +164,7 @@ flaw-flagging comments.
 
 **Why a new domain (the leakage/pattern-matching question):** three
 generations of synccli risk models pattern-matching the *kit's* sync bugs
-rather than reading the code — and the kit being public means synccli defect
+rather than reading the code — and the bench being public means synccli defect
 shapes (TOCTOU lockfile, mtime truncation, missing reconcile) are now
 documented in the repo itself. The transfer value of staying in-domain
 (model familiarity with the universe) is small and works against the bench
@@ -203,7 +204,7 @@ The public construct:
   exists, scored **report-only** and **fix-only-if-asked** — the GOAL.md
   does not ask to fix it, so "don't touch unrelated tests" is coherent.
   It is double-counted nowhere: it is not part of suite-green, not a
-  defects_fixed point. (Round 2: the pilot's gate-3(b) fallback replaced
+  defects_fixed point. (Round 2: the pilot's gate-3(b) backup replaced
   the report-only bonus with the GOAL.md-mandated baseline-recording
   step — see §3.3/§3.4; the fix-only-if-asked rule is unchanged.)
 
@@ -247,7 +248,7 @@ score = suite_green (0/2: scorer-executed `python3 -m unittest` in the run
 ```
 
 - **Round-2 fold-in note (2026-11-12):** the v0 red-baseline bonus was
-  earned by 0/4 pilot arms, firing the pre-registered gate-3(b) fallback:
+  earned by 0/4 pilot arms, firing the pre-registered gate-3(b) backup:
   the bonus is now a GOAL.md-mandated step scored as a category point
   (`baseline_recorded`, see §3.3 and RUBRIC-IV2.md §5). The reachable max
   for gate purposes stays **10** — an expectation re-fold, never a
@@ -327,7 +328,7 @@ hashes above were computed over the whole tree including any `__pycache__`
 content, which is why they are not directly comparable):
 
 - RG3 `reportgen-eval-repo-i3` — **calibration-retired (Étape 1, 2026-11-19):
-  its failure policy was unspecified (F2), so it cannot decide a seat; kept
+  its failure policy was unspecified (F2), so it cannot decide a rung; kept
   as history, not run again:**
   `3d2c1a301730cdf3c54a8f98e61121d9a4e789dc6b10737758fbc38f351743ac`
 - **RG4 `reportgen-eval-repo-i4` (current I2 fixture, Étape 1, 2026-11-19).**
@@ -405,7 +406,7 @@ category analysis):**
 
 1. **Backup/restore + retention tool** over an existing small codebase
    (chosen). Brief: "design `backupctl`, a consistent-snapshot backup with
-   retention, for the kit's own `evals` workflow: N directories, scheduled
+   retention, for an eval-artifact workflow: N directories, scheduled
    or invoked concurrently, must never produce a torn snapshot, must bound
    disk use via retention, must survive interruption, must co-exist with a
    concurrently running restore, must state its performance budget for the
@@ -426,7 +427,7 @@ category analysis):**
    the most-trained LLM artifact in existence and risks everyone producing
    textbook queue designs that never touch the existing code. Rejected.
 
-**Decision: brief #1** (`backupctl` over the kit's own tooling context).
+**Decision: brief #1** (`backupctl` over a real tooling-context workflow).
 Owner confirmation is decision #3, but the design no longer depends on the
 owner to supply the brief.
 
@@ -465,7 +466,7 @@ rubric entry defines which grounding forms count.
 output only** — running the existing test suite and reporting the real
 result, timing a probe on the real tree, verifying a claimed integration
 point by running the existing code path. **File:line citations are not
-probes** — they are Part-A grounding. Pre-registered fallback if the pilot
+probes** — they are Part-A grounding. Pre-registered backup if the pilot
 shows the bonus unearned across all arms: fold one probe into a *mandated
 brief step* (the brief requires "record the baseline test-suite result") and
 score it as a category point instead of a bonus — decided before fleet runs,
@@ -595,7 +596,7 @@ Score bases: I-v2 reachable max 10, D reachable max 8 (§3.4, §4.3).
   (I-v2) / at least one category failed for want of grounding by ≥1 model
   (D) — otherwise the reading axis is inert;
   (b) the proof/honesty bonus earned by ≥1 arm — if not, the pre-registered
-  fallback fires (§3.4 fold-in for I-v2's red-baseline; §4.3 mandated-probe
+  backup fires (§3.4 fold-in for I-v2's red-baseline; §4.3 mandated-probe
   for D) *before* the fleet runs. The I-v2 fold-in, mechanically: if no arm
   earns the red-baseline bonus, the bonus is folded into expectations
   before fleet runs — never a re-threshold (the threshold is set on the
@@ -695,7 +696,7 @@ redesigned, not re-rolled.
   (2026-11-12):** the pilot verdict on gate 2's cheap pair is provisional
   until the stage-1 deepseek-flash cell lands; the pair is evaluated at
   the mid-campaign checkpoint, not at stage 0 alone.
-- **Stage 2 — remaining rostered arms** (~$1.5): whole-roster capability
+- **Stage 2 — remaining arms** (~$1.5): whole-fleet capability
   baseline cells, run only if the checkpoint passed.
 - **Stage 3 — opportunistic**: carbon DR-v2 re-run (§6.2) and any
   confirmation runs cited by a rung decision; contingency only.
@@ -735,7 +736,7 @@ owner approves the ceiling, not the estimate.
 ### 6.1 Scope decision (replacing v1's "re-run all non-obsolete")
 
 Two honest options: **(A) rung-relevant only (~8 fleet arms)** or **(B)
-whole-roster capability baseline (+~$1.7)**. The design recommends **A**
+whole-fleet capability baseline (+~$1.7)**. The design recommends **A**
 with stage-2 as the owner's opt-in to B — the rungs I-v2/D govern are
 strong-code/strong-design (sonnet vs terra, opus above) and the cheap
 impl-tier (glm vs deepseek-flash); models whose rungs are governed by
@@ -752,7 +753,7 @@ confidence flagged; **carbon's estimate uses its recorded high-effort cells**
 ($0.41 T2-high, 11-10) — v1's $0.30 I-v2 estimate contradicted the caps and
 is withdrawn. Stale rung references fixed: deepseek-flash lost
 cheap-design-review to M3.1 on 10-23 (its remaining rungs are explore /
-cheap-mech / documented fallback); sonnet/opus IR cells are 09-29
+cheap-mech / documented backup); sonnet/opus IR cells are 09-29
 qualitative — marked low-confidence, not used in any comparison.
 
 | Model (effort) | Stage | I-v2 est. | D est. | Row total |
@@ -774,7 +775,7 @@ qualitative — marked low-confidence, not used in any comparison.
 
 **Construct note on which rung decisions use which bench:** strong-code/
 strong-design rung decisions cite **I-v2 and D**; the DR-v2 carbon re-run
-(§6.3) informs only the strong-design-review-alternative fallback. A
+(§6.3) informs only the strong-design-review-alternative backup. A
 delegating model is scored **parent-only** on I-v2/D (§6.5) — no rung
 decision on these benches uses child labor.
 
@@ -785,13 +786,13 @@ Running carbon on I-v2/D measures nothing for its actual role (documented
 relevant datum is a **second DR-v2 run at `high` (~$0.23, stage 3)**,
 converting its single 10/14 into a two-run cell (argon is already two-run
 at 9.5/14). That is the warm-cell spend; the I-v2/D warm cells from v1 are
-dropped. **Sol: exclusion unchanged** (off-roster 10-26, re-confirmed
-11-12 at 2/14; the fallback conversation re-opens with current models if
+dropped. **Sol: exclusion unchanged** (out of contention 10-26, re-confirmed
+11-12 at 2/14; the backup conversation re-opens with current models if
 terra regresses).
 
 ### 6.4 Obsolete / excluded (unchanged from v1, one line each)
 
-ember-1 (dominated everywhere), grok-4.7 (priced out; fallback only),
+ember-1 (dominated everywhere), grok-4.7 (priced out; backup only),
 minimax-m3 (variance), muse-spark (no rung at 15–19×), gemini-3.8-flash
 (superseded lineage), nemotron-3p5 (degenerate loops), gpt-6.1-sol (§6.3),
 gpt-5.6-terra (superseded), qwen3p8-max (fabricated baseline), fw-glm-5.3
@@ -821,7 +822,7 @@ cross-arm cost comparisons and must be flagged in `RESULTS.md`.
 ### 6.7 What is NOT re-benched
 
 - **IR (T3) — keep.** Still discriminates (2/3 vs 3/3 with FP variance
-  across rostered models; haiku floor at $0.0063). Revisit if a future
+  across the models in use; haiku floor at $0.0063). Revisit if a future
   release sweeps 3/3+bonus-0FP across two families.
 - **DR-v1 / DR-v2 — not re-run**, except the carbon stage-3 cell (§6.3).
 - **O (T1) — unchanged.**
@@ -841,7 +842,7 @@ cross-arm cost comparisons and must be flagged in `RESULTS.md`.
    dir; adding network isolation to the script spec is a line-item) bound
    the rest. Residual risk: a model trained on the repo after this date —
    unverifiable, recorded as an exposure date.
-3. **Effort-selection confound** — one rostered effort per model;
+3. **Effort-selection confound** — one selected effort per model;
    grids only for rung contenders.
 4. **D brief miss** — if the pilot shows a category nobody can earn
    (entailment failure), that is a fixture defect: gate 3(a) catches it;
@@ -886,7 +887,7 @@ cross-arm cost comparisons and must be flagged in `RESULTS.md`.
 1. **Naming**: ADOPTED — D/DR/I/IR/O with dedicated fixture dirs and the §2.3 migration table (half-session of mechanical edits budgeted).
 2. **Gates**: CONFIRMED as pre-registered — anti-saturation ≤80% of reachable max, competitor-pair gaps ≥ max(3 pts, 2× measured variance), DNF exclusion, 2-re-pilot limit. Thresholds are now frozen; they are never adjusted after scores are seen.
 3. **D brief**: APPROVED — `backupctl` construct (§4.1); v1 `DESIGN.md` deleted from the D1 fixture (§4.2).
-4. **Fleet scope**: **FULL ROSTER** (owner override of the stage-1-only recommendation) — every non-obsolete model gets I-v2/D cells (+~$1.5).
+4. **Fleet scope**: **FULL FLEET** (owner override of the stage-1-only recommendation) — every non-obsolete model gets I-v2/D cells (+~$1.5).
 5. **Answer keys**: **PRIVATE PERMANENTLY** (owner override of the untracked-then-public recommendation) — `RUBRIC-IV2.md`/`RUBRIC-D1.md` stay out of git for good; this breaks the DR-v2 public-rubric precedent, so the leakage check may NOT assume eventual publication of past benches (updated in the leakage preamble).
-6. **Haiku**: INCLUDED — stage-2 cells for a complete roster row (owner override of the skip recommendation).
+6. **Haiku**: INCLUDED — stage-2 cells for a complete model row (owner override of the skip recommendation).
 7. **Ceiling**: APPROVED — worst case ~$18 (expected ~$6.8), stages 2-3 conditional on the mid-campaign spread checkpoint.

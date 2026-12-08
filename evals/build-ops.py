@@ -3,7 +3,7 @@
 
 Writes 2026-11-16/run-ops.tsv (one row per grid run: title, bench, model,
 effort, tag, status, score, delivered, cost_usd, cost_source, duration_s).
-gen-charts.py and the roster read that file, so the HTML never depends on the
+gen-charts.py and the model-selection tables read that file, so the HTML never depends on the
 local opencode DB and regenerates deterministically.
 
 Sources (keyed, read-only):

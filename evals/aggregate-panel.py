@@ -249,7 +249,7 @@ def write_grid2_official(rows):
     old_single_scorer column. Idempotent: on re-run, old_single_scorer keeps
     its existing value instead of absorbing the panel value. Fail-closed:
     exits non-zero if any official panel cell is missing from grid2-scores.csv
-    (reported as panel-only, since grid2 tracks rostered models only).
+    (reported as panel-only, since grid2 tracks the measured grid's models only).
     """
     col_for_bench = {"O": "O8", "IR": "IR", "DR2": "DR2", "I2": "I2", "D": "D"}
     path = OLD_SCORES_CSV

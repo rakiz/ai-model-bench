@@ -1,4 +1,4 @@
-# EVAL PROTOCOL — how this kit measures models (stable contract, do not improvise)
+# EVAL PROTOCOL — how this bench measures models (stable contract, do not improvise)
 
 > This file is the single source of truth for the eval machinery. Every new
 > session MUST read it before touching `LEADERBOARD.html`, the runners, or
@@ -14,7 +14,7 @@
 | I2 | Impl, bench v3 (4 seeded defects + regression tests) | `reportgen-eval-repo-i4` (RG4; `reportgen-eval-repo-i3` during RG3) | `run-eval-v4.sh IV2` | /14 |
 | D | Design authoring, bench v3 (4 execution-revealed hazards in snaputil.py) | `syncfeat-brief-d1` | `run-eval-v4.sh D1` | /11 |
 
-Retired benches (never decide a seat): I-v1 (T2), DR-v1 (T4), I-v2/RG2 (superseded by RG3 same day).
+Retired benches (never cited in a decision): I-v1 (T2), DR-v1 (T4), I-v2/RG2 (superseded by RG3 same day).
 
 O-bench evidence rule: the deliverable (the plan) lives in the campaign
 **log**, so O logs stay gz-available after a campaign closes (§3) — they are
@@ -33,14 +33,15 @@ never in this public repo; grep for leakage before campaigns (§3.8 of BENCH-V3-
    error, timeout, cost-cap kill) are DNF: **re-run them, never score 0**.
    Gemini-family arms die silently ("Failed to process successful response")
    — always re-run a null before recording anything.
-3. **Never compare scores across bench versions.** A seat cites ONE bench.
+3. **Never compare scores across bench versions.** Each decision cites ONE bench.
 4. Cost per task = parent + delegated children (DB roll-up via parent_id).
 5. Every arm runs with an explicit cost cap (fail-closed: `EVAL_ARM_CAP` or
    `EVAL_TIER`, kill at 2×) and a watchdog (default 15 min; sonnet+opus on D
    need `EVAL_TIMEOUT_SECS=1800`).
 6. Model effort grid: full effort sweep for cheap/mid models; ONE effort for
-   expensive ones (owner rule 11-16). `max` never pays — never roster it.
-7. Lineage: review seat ≠ impl seat family. Strong tier must be a DIFFERENT
+   expensive ones (owner rule 11-16). `max` never pays — never assign it to a
+   routine role.
+7. Lineage: the review arm's family ≠ the impl arm's family. The strong tier must be a DIFFERENT
    family from the cheap tier it escalates. alternative2 = parking for good
    models we hesitate to drop (not a quality ladder).
    Owner-accepted same-family EFFORT escalations (2026-11-17): the code-review
@@ -67,7 +68,7 @@ never in this public repo; grep for leakage before campaigns (§3.8 of BENCH-V3-
 
 - Cost guard: before each launch, SUM(cost) of the campaign's sessions in the
   opencode DB; driver hard-stops above the owner's cap ($120 for 11-16).
-- Queue: roster models first, expensive/unknown last.
+- Queue: models already on the grid first, expensive/unknown last.
 - Campaign lifecycle (2026-11-17): while a campaign is OPEN, its per-run
   artifacts live in `evals/<date>/runs/` and its logs in `evals/<date>/logs/`
   (plain files). Once closed (scored + folded into RESULTS.md/EVALS-AGGREGATE.md +
@@ -75,10 +76,11 @@ never in this public repo; grep for leakage before campaigns (§3.8 of BENCH-V3-
   logs gzipped in place. **No `raw/` trees, ever** — run dirs are extracted
   into `runs/` at extraction time and never committed as raw trees; retired
   raw trees (`2026-11-16/raw/`, `2026-11-12/raw*`) are git history only.
-  Closing a campaign that moved a seat also means: `./init.sh --global
-  --update` on every machine running the kit (deployed agents are injected
-  copies, never links — a skipped sync leaves them on the old roster).
-- Ops layer is part of the standard regeneration: `build-ops.py` -> `2026-11-16/run-ops.tsv` (cost, delivery, latency and tokens per run, keyed DB reads), then `extract-fp-findings.py` -> `<DAY>/fp-findings.tsv` (per-run findings and false-positive counts of the IR/DR2 scorer panel; numeric counts + log:line evidence only, never rubric text), then `gen-charts.py` (score charts, `#ops`, roster ops column) and `build-matrix.py`; `verify-charts.py` must pass.
+  Closing a campaign that changes a consumer's model assignments also means:
+  re-run that consumer's config sync on every machine running it (deployed
+  agents are injected copies, never links — a skipped sync leaves stale
+  assignments).
+- Ops layer is part of the standard regeneration: `build-ops.py` -> `2026-11-16/run-ops.tsv` (cost, delivery, latency and tokens per run, keyed DB reads), then `extract-fp-findings.py` -> `<DAY>/fp-findings.tsv` (per-run findings and false-positive counts of the IR/DR2 scorer panel; numeric counts + log:line evidence only, never rubric text), then `gen-charts.py` (score charts, `#ops`, operations column) and `build-matrix.py`; `verify-charts.py` must pass.
 - `extract-fp-findings.py` reads the PRIVATE repo (`../../evals-keys/score-logs/<date>/panel/`), so it only runs where that repo is present; the TSV it writes is the public artifact (numbers + `file:line` evidence) and is regenerated from the private logs, never copied from them. A missing TSV degrades the charts to the note-derived FP only (no crash).
 - Costs via session titles `eval-<date>-*` (parent + children roll-up,
   `grid2-costs.tsv`). Status per run: `<date>/logs/grid*/_status.txt`.
@@ -88,32 +90,46 @@ never in this public repo; grep for leakage before campaigns (§3.8 of BENCH-V3-
 
 ## 4. LEADERBOARD.html — structure (DO NOT restructure or delete sections)
 
-`evals/LEADERBOARD.html` is the owner-facing summary. Current layout (~583 lines):
+`evals/LEADERBOARD.html` is the rendered summary of the corpus (3,098 lines at
+the 2026-12-08 regeneration). Current section order:
 
-1. `#roster` — one row per seat: model·effort, deciding bench, score, $/task,
-   fallback. Plus the "why haiku over glm" note. THIS IS THE PAGE'S POINT.
-2. `#charts` — 4 scatter SVGs (D, DR2, I2, IR): cost X (log), score Y, dot per
-   model (blue = seat holder, grey = no seat, hollow = single run), dotted
-   frontier line, seat names on HOVER only. Plus O (text block, no chart) and
-   the "why the best-and-cheaper is not always the seat" table.
-2b. `#context-profile` — implied input $ per MTok by context size (one curve per model whose catalog prices reproduce the recorded cost), its table and an exclusion footnote. Generated from `context-profile.tsv`; `verify-charts.py` regenerates it and compares byte for byte.
-3. `#codes` — the 5 bench definitions, one line each.
-4. `#matrix` — all measurements (Model, Effort, O, IR, DR2, I2, D, cost).
-   Model-cell rowspans: first row of each block, 8 tds; continuation rows 7 tds.
-5. `#keptout` — rejected models and why.
-6. `#method` — 3 lines.
+1. `#charts` — five scatter SVGs, one per decision bench (O, D, DR-v2, I2-RG4,
+   IR): cost per task on X (log), score on Y, one dot per measured model×effort
+   cell. All dots use the same grey fill; a hollow ring marks a single valid
+   run (`*`), `~` marks a one-family cell, and the dashed line is the
+   best-trade-off frontier. Unmeasured, DNF and categorical cells have no dot.
+   Each chart carries a short findings/FP note; no colour encodes a deployment
+   choice and no label appears only on hover.
+2. `#ops` — time and tokens per delivered run, grouped by bench (two SVGs).
+3. `#context-profile` — implied input $ per MTok by context bucket (11 curves,
+   table and exclusion footnote), regenerated from `context-profile.tsv`.
+4. `#codes` — the bench-code glossary (O, I-v2, D, IR, DR-v2, non-decision
+   archives).
+5. `#what` — what these benches measure and how to read the scores: cross-bench
+   caution, panel scoring, partial credit, probe-executed findings.
+6. `#matrix` — all measurements (Model, Effort, O verdict, IR, DR2, I2, D,
+   cost), one row per model×effort cell, with a family legend and campaign-date
+   hover.
+7. `#keptout` — tested models kept out, with the recorded reason.
+8. `#method` — the trace chain and the one-bench-per-score rule.
 
 **Regeneration procedure (the part that keeps getting broken):**
-- Chart data lives in `evals/gen-charts.py` (CHARTS lists) — edit data there,
-  run `python3 gen-charts.py`, it rewrites the `#charts` section (with `#ops`) and re-inserts the `#context-profile` section (before `#codes`) from `evals/context-profile.tsv`, which `evals/context-profile.py` writes from the local opencode session store (a point-in-time snapshot of a live store; its header line identifies the snapshot).
-- Matrix/roster updates: edit the existing rows in place. Never regenerate
-  the file from scratch, never `git checkout` a dirty tree, never delete
-  sections to "simplify". History belongs in `EVALS-AGGREGATE.md`, not in deleting.
+- Chart data and chart text live in `evals/gen-charts.py` (BENCHES, CHARTS and
+  the note arrays) — edit data there, then run `python3 gen-charts.py`; it
+  rewrites `#charts` and `#ops` and re-inserts `#context-profile` from
+  `evals/context-profile.tsv` (a point-in-time snapshot written by
+  `evals/context-profile.py` from the local opencode session store).
+- `build-matrix.py` rewrites the `#matrix` tbody from `grid2-scores.csv`;
+  `#codes`, `#what`, `#keptout` and `#method` are hand-edited in place. Never
+  regenerate the whole file, never `git checkout` a dirty tree, never delete
+  sections to "simplify". History belongs in `EVALS-AGGREGATE.md`.
+- `python3 evals/verify-charts.py` must print OK (dots, tooltips, ops and
+  context-profile audit) after any regeneration.
 - Every bench score shown must trace through the chain: **grid2-scores.csv
   (cell) → grid2-run-scores.tsv (per-run rows) → runs.tar.gz + campaign logs
   (evidence) → RESULTS.md (narrative)**.
 
-## 5. Étape 0 rules (2026-11-19) — harness, stats, seats, finding→remedy map
+## 5. Étape 0 rules (2026-11-19) — harness, stats, arms, finding→remedy map
 
 **(a) Harness capture (see §2 rule 9).** Every run dir carries `final-report.md`
 or `no-report`. A scoring without one of the two is a DNF (re-run). Report-
@@ -124,12 +140,12 @@ dependent points are never scored 0-by-default.
   campaign that decides on it.
 - Every cell is annotated with its n (valid runs).
 - A gap smaller than the noise floor (the MDE for that bench) is a **tie**,
-  not a ranking. A seat decision on a gap < 1.5 pt is not made without a
+  not a ranking. A model-selection decision on a gap < 1.5 pt is not made without a
   pre-registered rule (see the roadmap, Étape 3).
 
-**(c) Seats ≠ capability.** A seat is a deployment choice (price, family,
-exceptions, policy). The leaderboard score orders capability only; it does not
-order seats.
+**(c) Deployment choice ≠ capability.** A deployment choice reflects price,
+family, exceptions and policy. The leaderboard score orders measured capability
+only; it does not order deployment choices.
 
 **(d) Finding → remedy map** (plan méthodo v2, external review findings):
 
@@ -141,7 +157,7 @@ order seats.
 | F4 — DR2 mixes proposal review and conformance audit | Étape 1 — DR-v3 asks both explicitly; true/FP reported separately |
 | F5 — D key contains two factual errors | Étape 1 — key credits correct alternative diagnoses |
 | F6 — capture chain (report never captured; costs) | Étape 0 — harness capture (§2 rule 9), p5 re-scored, purge |
-| F7 — delivery/independence/policy distinct from capability | Étape 3 (real blinding) + Étape 5 (n, margin, CI) + docs (seats ≠ capability, §5(c)) |
+| F7 — delivery/independence/policy distinct from capability | Étape 3 (real blinding) + Étape 5 (n, margin, CI) + docs (deployment choice ≠ capability, §5(c)) |
 
 **(e) RG4 decision gates (pre-registered 2026-11-19, prospective).** These
 gates apply to the RG4 I2 bench and to any bench whose MDE is pre-registered.
@@ -151,9 +167,9 @@ argued after the fact.
 
 - **Gate 1 — the ceiling (14/14) is censoring, not equivalence.** A tie at
   the rubric maximum means "at least the top of what the rubric can see", not
-  "equally good". A ceiling tie that blocks a seat decision triggers a **bench
+  "equally good". A ceiling tie that blocks a model-selection decision triggers a **bench
   extension** (a harder fixture or added defect) BEFORE the price rule is
-  applied. A ceiling tie on a low-stakes call (no seat changes either way)
+  applied. A ceiling tie on a low-stakes call (no deployment change either way)
   takes the price rule and is documented as **ceiling-censored** in the cell's
   note.
 - **Gate 2 — the decision gap is the noise threshold.** On I2 (/14), a gap
@@ -171,16 +187,16 @@ argued after the fact.
   A gap below the bench's MDE is **not a ranking**: it is a tie, whatever the
   point difference reads.
 - **Tie rule (ratified 2026-11-20).** Eligibility = two scorer families + ≥2
-  valid runs; the cheapest arm inside the MDE band wins the seat.
+  valid runs; the cheapest arm inside the MDE band wins the deployment choice.
 - **Collapse exemption (owner ruling 2026-11-21, from the held-out P3/P4/P7
   slots).** The tie rule arbitrates between eligible CANDIDATES; it never
   collapses a rung onto a model that already holds a rung on the same ladder.
   Three cases: (i) a TERMINAL rung (deep) is exempt — its purpose is maximal
   capability, not price; (ii) an ALTERNATIVE rung must stay a different family
-  from the rung it backs up — a same-family fallback is not a fallback; (iii) a
+  from the rung it backs up — a same-family backup is not a backup; (iii) a
   collapse for a price delta below one cent per task is refused when it removes
   family diversity from a tier. A tie that would collapse is reported as
-  "collapse-exempt (owner 2026-11-21)" instead of moving the seat.
+  "collapse-exempt (owner 2026-11-21)" instead of changing the deployment choice.
 
 **Étape 5 result (2026-11-20) — run-to-run noise and operative gates.**
 
@@ -200,18 +216,18 @@ argued after the fact.
   - **I2-RG4 (/14):** the ratified **1.5 pt gate STANDS**. Measured run-to-run
     spread is 2 pts (11.5, 11.5, 13.5, 13.5; sd 1.16; bimodal, the defect-b
     regression test present in 2/4 runs), so 1.5 likely underestimates the true
-    noise. Re-measure before any seat decision that hinges on a gap in
+    noise. Re-measure before any model-selection decision that hinges on a gap in
     (1.5, 4.80] — extended from the 1.5-2.0 range by the band prior below.
     *Reconciliation (scope):* 4.80 is the measured MDE(n=2) for I2-RG4 (`mde_n2`,
     combined sd 1.155, `evals/2026-11-20/noise-mde.tsv`), carried as the band
     prior **by the held-out HO2 campaign only** (HOLDOUT-SPEC §1, §7.4). It does
     not replace this section's operative I2 MDE, which **remains 1.5 pt** until
     I2-RG4 noise is re-measured. Gate 2 still decides tie vs non-tie (gap < 1.5 =
-    tie); a gap in [1.5, 4.80] passes Gate 2 but must be re-measured before a seat
-    decision hinges on it.
+    tie); a gap in [1.5, 4.80] passes Gate 2 but must be re-measured before a
+    model-selection decision hinges on it.
   - **O (/8):** **no operative gate at n=4.** Measured spread (4.5, 2.5, 8, 6;
     sd 2.33, range 5.5) is about the /8 scale, so O cannot separate
-    haiku-class models until re-measured with more runs. Any O seat decision
+    haiku-class models until re-measured with more runs. Any O-bench selection decision
     must state its own n and margin.
   - **IR (/5) and DR2 (/14):** MDE **unmeasured**. The 4-run sample is
     zero-variance (degenerate: IR 1.5 x4, DR2 4.5 x4), which is NOT evidence of

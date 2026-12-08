@@ -1,8 +1,8 @@
-# Model evals — dev-workflow-kit
+# Model evals — ai-model-bench
 
 Real comparisons (opencode runs, metrics extracted from the sessions DB)
-between the roster's models, meant to arbitrate `roster/models.json` at every model
-release.
+between the models under test, published so any consumer can arbitrate its own
+model choices at every model release.
 
 > Campaigns and older docs reference the pre-v0.7.1 layout (evals/ at root,
 > global/agent/) — their paths are historical, not live.
@@ -36,8 +36,8 @@ release.
   campaign — the four v1-T4-perfect models scored on `synccli-eval-repo-v2`
   (qwen3p8-2p4t `xhigh` 10/14, 1017 `medium` 9/14, M3.1 `medium` 9/14,
   terra `medium` 8/14; zero proofs-by-execution anywhere). Calibration
-  validated the v2 rubric; the owner FP ruling (deduct only via rules a-d)
-  is codified in `RUBRIC-T4V2.md`. No roster change. New Qwen releases
+   validated the v2 rubric; the owner FP ruling (deduct only via rules a-d)
+   is codified in `RUBRIC-T4V2.md`. No model-selection change. New Qwen releases
   (Flash-Next, 27B) are served by no configured provider — v1 grid postponed.
 - `run-eval-v2.sh` — v2 twin of `run-eval.sh` (**SUPERSEDED, git history
   only** — retired 2026-11-17, replaced by `run-eval-v5.sh` for the legacy
@@ -56,8 +56,8 @@ release.
 - `2026-10-16/` — **muse-spark grid report** (`RESULTS.md`, historical; its
   rows are also in `EVALS-AGGREGATE.md`): the muse-spark full
   grid (16 arms, 4 tasks × 4 efforts, Fireworks model released 10-15),
-  organized by test category. Standalone — no older report needed. Verdict:
-  no rung won for muse-spark; roster unchanged.
+   organized by test category. Standalone — no older report needed. Verdict:
+   no rung won for muse-spark; no model-selection change.
 - `2026-10-15/` — the 10-14 campaign re-arbitrated under the per-task cost
   methodology (roles are assigned per task; a rung is decided on quality×cost
   of the task that rung performs, 4-task totals are a budget sanity-check
@@ -131,7 +131,7 @@ bench it was decided on.
 
 ## To evaluate a new model (checklist)
 
-1. `roster/models.json`: note the current models and their role.
+1. Note the candidate models and their roles in your own configuration.
 2. Run the matrix: the 5 benches for the new model at **every effort level it
    exposes** (not just the classic `low`/`medium`/`high` — newer models expose
    `xhigh`/`max`; effort drives the appetite for tools, `low` skips reading
@@ -149,12 +149,12 @@ bench it was decided on.
     name** — a model that delegates inside an eval is scored on the
     combined labor, never on its own tokens alone (same caveat as the
     muse-spark Cheap-Mech delegation, 10-16).
-5. Decision rules (roster/MODELS.md): comparable cost per MTok for bulk roles,
+5. Decision rules (see PROTOCOL.md): comparable cost per MTok for bulk roles,
    reviewer of a lineage ≠ impl, `strong-*` judged on tasks that are up to it
    (these tasks are too easy to discriminate Opus/Fable). **The adoption
    decision is made on the FULL effort×task grid** — never on a single
    variant's result: a model can shine at `xhigh` and hallucinate at `low`
-   (the claude lesson), and the roster assigns one effort per role, not one
+   (the claude lesson), and a consumer assigns one effort per role, not one
    model-wide grade.
  6. Write `RESULTS.md` in a dated folder, with the same matrix, and compare
     line by line with the previous eval.
@@ -164,13 +164,13 @@ bench it was decided on.
     `RESULTS.md` lands — the synthetic view is only worth sharing if it is
     never stale. Re-read the campaign's `RESULTS.md` + new `EVALS-AGGREGATE.md` rows
     and regenerate the affected points/panels (self-contained HTML, no JS,
-    family colors per `roster/models.json` `family_hint`; list non-plotted cells).
-    **If the campaign moved a seat (any `models.json`/`MODELS.md` change):
-    re-run `./init.sh --global --update` on every machine that runs the kit —
-    the deployed `~/.config/opencode/agent/*.md` are COPIES injected at sync
-    time, not links; a skipped sync leaves them on the old roster and agents
+     family colors per your own model-family map; list non-plotted cells).
+    **If the campaign changes a consumer's model assignments (any
+    `models.json`/`MODELS.md` change): re-run that consumer's config sync on
+    every machine that runs it — deployed agent configs are COPIES injected at
+    sync time, not links; a skipped sync leaves stale assignments and agents
     silently run the wrong model** (2026-11-23 lesson: a week-stale deploy
-    answered "glm high" for a seat that had been haiku since 11-17).
+    answered "glm high" for an assignment that had been haiku since 11-17).
  8. **Bench v2 (live since 2026-11-01 — policy decided 2026-10-23)**: T4
     (and T3 depth)
     are saturating — 1017 swept T4 10/10 at all efforts, M3.1 averages
@@ -183,12 +183,12 @@ bench it was decided on.
     depth constructs), so scores are NEVER compared across benches —
     v2 governs only the rungs it was built for (strong-design-review and
     future strong-depth confirmations), v1 stays the cheap-tier screener,
-    and each roster decision cites the bench it was decided on. Accepting
+    and each model-selection decision cites the bench it was decided on. Accepting
     the ≥9/10 gate means accepting that an inverted model (8/10 v1,
     10/10 v2) is missed; the gate trades that miss for campaign cost.
     Incumbents are NOT re-run on v2 (results are not comparable across
     benches); a v2 re-base happens only if a v2 rung decision actually
-    changes the roster. The v2 fixture lives in `synccli-eval-repo-v2/`
+    changes a consumer's model assignments. The v2 fixture lives in `synccli-eval-repo-v2/`
     (answer key: `RUBRIC-T4V2.md` — 10 categories, 5 code-only-detectable,
     formula: categories + proof bonus − 3×FP).
 

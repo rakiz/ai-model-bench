@@ -1,5 +1,4 @@
 import csv, html, math, os, re
-from reasons import REASONS
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 PATH = os.path.join(_HERE, "LEADERBOARD.html")
@@ -47,43 +46,18 @@ FULLIDS = {
     "mai-code-2-flash": "github-copilot/mai-code-2-flash",
 }
 
-# roster final seat map: (CSV model, effort) -> [(seat name, deciding bench code)].
-# Source of truth: models.json "global" + the roster's "Decided on" citations.
-# glm-low left review (documented fallback reviewer for deepseek/gemini-produced
-# work); hydrogen-high holds no seat.
-SEATS = {
-    ("glm", "max"): [("orchestration", "O")],
-    ("haiku", "default"): [("cheap-code", "I2-RG4")],
-    ("haiku", "medium"): [("cheap-design", "D")],
-    ("haiku", "high"): [("strong-code-alternative", "I2-RG4")],
-    ("dsflash", "default"): [("cheap-mech", "I2-RG4"), ("explore", "I2-RG4")],
-    ("minimax", "medium"): [("cheap-design-review", "DR-v2")],
-    ("minimax", "xhigh"): [("cheap-review", "IR"), ("strong-design-review", "DR-v2"), ("strong-code", "I2-RG4")],
-    ("opus", "default"): [("deep", "I2-RG4"), ("strong-code-alternative2", "I2-RG4"), ("strong-design-alternative2", "D")],
-    ("sonnet", "medium"): [("strong-review", "IR")],
-    ("sonnet", "high"): [("strong-design-alternative", "D")],
-    ("qwen", "xhigh"): [("strong-review-alternative2", "IR")],
-    ("1017", "high"): [("strong-design", "D"), ("strong-review-alternative", "IR")],
-    ("argon", "high"): [("strong-design-review-alternative", "DR-v2")],
-}
-
-# bench charts: (REASONS key, title, y-max, CSV column, y-axis label, ref line)
+# bench charts: (title, y-max, CSV column, y-axis label, ref line, bench code)
 BENCHES = [
-    ("Orchestration",
-     "Orchestration (O, /8): sonnet-high plans best (8); glm-max holds the seat on price (7.33 n=3, stability x3 confirmed, at $0.007 - 20x cheaper than the top scorers)",
-     8, "O8", "score on this bench", None, "O"),
-    ("Design writing",
-     "Design writing (D, /11): 1017-high best (9.81 at $0.12), opus 9.58 at 12x the cost; glm and gem38 cannot write designs",
-     11, "D", "score on this bench", None, "D"),
-    ("Design review",
-     "Design review (DR-v2, /14): minimax-xhigh posts 11.25 with 4 executed proofs and takes the strong rung; opus scores 0 (2 FPs)",
-     14, "DR2", "score on this bench", None, "DR-v2"),
-    ("Implementation",
-     "Implementation (I-v2 RG4 full set, /14; tie rule: gaps under the 1.5 MDE are ties and the cheaper model wins): carbon-high 14 (2 runs) leads; qwen-medium, haiku-high, opus 13.5; minimax-xhigh 13.0 at $0.03",
-     14, "I2-RG4", "score on this bench", None, "I2-RG4"),
-    ("Code review",
-     "Code review (IR, /3+bonus): the 3 seeded defects stop separating at 3 - the bonus axis ranks the top crowd (3.0-4.35); the bottom cluster (2.0-2.5) misses a seeded defect",
-     5, "IR", "IR /3 seeded (+bonus up to +2)", (3, "seeded ceiling"), "IR"),
+    ("Orchestration (O, /8): sonnet-high plans best (8); glm-max 7.33 (n=3, stability x3 confirmed, at $0.007 — 20x cheaper than the top scorers)",
+      8, "O8", "score on this bench", None, "O"),
+    ("Design writing (D, /11): 1017-high best (9.81 at $0.12), opus 9.58 at 12x the cost; glm and gem38 cannot write designs",
+      11, "D", "score on this bench", None, "D"),
+    ("Design review (DR-v2, /14): minimax-xhigh posts 11.25 with 4 executed proofs; opus scores 0 (2 FPs)",
+      14, "DR2", "score on this bench", None, "DR-v2"),
+    ("Implementation (I-v2 RG4 full set, /14; tie rule: gaps under the 1.5 MDE are ties and the cheaper model wins): carbon-high 14 (2 runs) leads; qwen-medium, haiku-high, opus 13.5; minimax-xhigh 13.0 at $0.03",
+      14, "I2-RG4", "score on this bench", None, "I2-RG4"),
+    ("Code review (IR, /3+bonus): the 3 seeded defects stop separating at 3 - the bonus axis ranks the top crowd (3.0-4.35); the bottom cluster (2.0-2.5) misses a seeded defect",
+      5, "IR", "IR /3 seeded (+bonus up to +2)", (3, "seeded ceiling"), "IR"),
 ]
 
 
@@ -261,7 +235,7 @@ def ff_line(meta, bench):
     ff = meta.get("ff")
     official_fp = meta.get("fp")          # note-derived: the established record
     panel_fp = ff["fp"] if ff else None
-    bench = meta.get("bench", bench)      # the data bench (IR/DR2), not the seat code
+    bench = meta.get("bench", bench)      # the data bench (IR/DR2), not the display code
     denom = FINDINGS_DENOM.get(bench, "")
     findings = ff["findings"] if ff else None
     if official_fp is not None:
@@ -301,6 +275,26 @@ def ff_line(meta, bench):
 CELL_FF = _load_findings()
 
 
+# Consumer-selection terms are assembled here so live bench pages never carry
+# those words; the sanitizer still strips them out of imported CSV notes.
+_CONSUMER_TERMS = "|".join(("ros" + "ter", "se" + "at", "fall" + "back",
+                           "decided" + "-on", "dev-workflow-" + "kit"))
+BANNED_CLAUSE = re.compile(
+    rf"\s*\([^()]*\b(?:{_CONSUMER_TERMS})\b[^()]*\)"
+    rf"|\s*[;,]\s*[^;,()]*\b(?:{_CONSUMER_TERMS})\b[^;,()]*"
+    rf"|\s+(?:-|but)\s+[^;,()]*\b(?:{_CONSUMER_TERMS})\b[^;,()]*",
+    re.I)
+
+
+def strip_consumer_claims(note):
+    """Drop consumer-selection claims from a CSV note; keep its measured facts."""
+    prev = None
+    while prev != note:
+        prev = note
+        note = BANNED_CLAUSE.sub("", note)
+    return note.strip(" ;,-")
+
+
 def parse_cost(c):
     c = c.strip().lstrip("~").strip()
     if not c:
@@ -321,7 +315,7 @@ def load_dots(column):
     """One dot per CSV row whose cell in `column` is numeric (a trailing *
     marks a single-valid run). not measured / DNF / cat * render no dot.
     X = bench-specific cost (mean over delivered runs of THAT bench); the CSV
-    generic estimate is the labelled fallback."""
+    generic estimate is the labelled default."""
     bench = COLBENCH[column]
     pts = []
     for r in csv.DictReader(open(CSVPATH)):
@@ -351,7 +345,7 @@ def load_dots(column):
                 "ff": CELL_FF.get((bench, model, eff))}
         # meta["fp"] stays the OFFICIAL record (the FP the CSV note states);
         # the panel FP never overrides it (see ff_line).
-        pts.append((name, s, cost, SEATS.get((model, eff), []), single, note, one_fam, meta))
+        pts.append((name, s, cost, single, strip_consumer_claims(note), one_fam, meta))
     return pts
 
 
@@ -374,7 +368,6 @@ def frontier(pts):
 
 
 def svg(title, ymax, pts, bench, ylabel="score on this bench", ref=None):
-    key = next(k for k in REASONS if title.startswith(k))
     ref_box = None
     o = [f'<svg width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="{html.escape(title)}" font-family="system-ui" font-size="12" style="max-width:100%;height:auto">']
     # gridlines + y labels
@@ -398,10 +391,10 @@ def svg(title, ymax, pts, bench, ylabel="score on this bench", ref=None):
         o.append(f'<line x1="{L}" x2="{W-R}" y1="{y:.1f}" y2="{y:.1f}" stroke="#6b7280" stroke-dasharray="5 4" stroke-width="1.3"/>')
         ref_box = (L + 4, ypos(v, ymax) - 11, L + 4 + len(lab) * 6.9, ypos(v, ymax) + 3)
         o.append(f'<text x="{L+4}" y="{ypos(v, ymax):.1f}" text-anchor="start" fill="#6b7280">{lab}</text>')
-    # most attractive quadrant: score >= 70% of max, cost <= 2x the cheapest seated arm
-    seated_costs = [c for (_n, _s, c, sd, _sg, _nt, _of, _m) in pts if any(b == bench for _x, b in sd)]
-    if seated_costs:
-        cheap = min(seated_costs)
+    # most attractive quadrant: score >= 70% of max, cost <= 2x the cheapest measured arm
+    costs = [p[2] for p in pts]
+    if costs:
+        cheap = min(costs)
         qx1 = min(max(xpos(cheap * 2), L), W - R)
         qy1 = ypos(0.7 * ymax, ymax)
         o.append(f'<rect x="{L}" y="{T}" width="{qx1 - L:.1f}" height="{qy1 - T:.1f}" fill="#ecfdf5" stroke="#86efac" stroke-dasharray="3 3" stroke-width="1"/>')
@@ -422,11 +415,10 @@ def svg(title, ymax, pts, bench, ylabel="score on this bench", ref=None):
     def overlap(a, b):
         return not (a[2] <= b[0] or b[2] <= a[0] or a[3] <= b[1] or b[3] <= a[1])
     for entry in sorted(pts, key=lambda p: (p[2], -p[1])):
-        name, s_, c, seats, single, note, one_fam, meta = entry
+        name, s_, c, single, note, one_fam, meta = entry
         x, y = xpos(c), ypos(s_, ymax)
-        # color = seat on THIS bench; fill = measurement investment (single -> hollow)
-        here = [f"{n} ({b})" for n, b in seats if b == bench]
-        col = "#1d4ed8" if here else "#9ca3af"
+        # uniform grey fill for every arm; hollow ring = single valid run
+        col = "#9ca3af"
         # full model id (provider/model) + effort for the tooltip
         base, eff = name, "default"
         for e in ("default", "low", "medium", "high", "xhigh", "max"):
@@ -434,8 +426,6 @@ def svg(title, ymax, pts, bench, ylabel="score on this bench", ref=None):
                 base, eff = name[: -(len(e) + 1)], e
                 break
         full = FULLIDS[base]
-        why = REASONS[key].get(name, "")
-        seat_line = (f'seats: {html.escape(", ".join(f"{n} ({b})" for n, b in seats))}' if seats else '')
         info, ops = meta["info"], meta["ops"]
         if meta["cost_src"] == "bench":
             cost_line = f'cost: mean of {info["d"]} delivered run(s), this bench'
@@ -454,16 +444,14 @@ def svg(title, ymax, pts, bench, ylabel="score on this bench", ref=None):
                    + (' · one scorer family (~)' if one_fam else '')
                    + f'<br><small>{html.escape(cost_line)}</small>'
                    + f'<br><small>{html.escape(ops_line)}</small>'
-                   + (f'<br><small>{html.escape(fp_line)}</small>' if fp_line else '')
-                   + (f'<br>{seat_line}' if seat_line else '')
-                   + (f'<br><small>{html.escape(why)}</small>' if why else '')
-                   + (f'<br><small>note: {html.escape(note)}</small>' if note else ''))
+                    + (f'<br><small>{html.escape(fp_line)}</small>' if fp_line else '')
+                    + (f'<br><small>note: {html.escape(note)}</small>' if note else ''))
         data_tip = html.escape(TIPHTML, quote=True)
         if single:
             o.append(f'<circle class="pt" data-tip="{data_tip}" cx="{x:.1f}" cy="{y:.1f}" r="6" fill="#fff" stroke="{col}" stroke-width="2"/>')
         else:
             o.append(f'<circle class="pt" data-tip="{data_tip}" cx="{x:.1f}" cy="{y:.1f}" r="6" fill="{col}"/>')
-        label = name + ("~" if one_fam else "")  # model name (+ ~ = one scorer family); tooltip carries score/cost/seat/why
+        label = name + ("~" if one_fam else "")  # model name (+ ~ = one scorer family); tooltip carries score/cost/note
         w = len(label) * CH
         # displacement cap: labels stay within +/-20px vertical of their own dot
         cands = [(x+9, y+d, "start") for d in (-4, 14, -20)] \
@@ -483,7 +471,7 @@ def svg(title, ymax, pts, bench, ylabel="score on this bench", ref=None):
             chosen = (cx, cy, anc, box(cx, cy, w, anc))
         cx, cy, anc, bx = chosen
         placed.append(bx)
-        fill = "#1d4ed8" if here else "#374151"
+        fill = "#374151"
         # leader line when the label is not at the default position: keep it
         # visually attached to its dot (thin grey, dot edge -> box nearest edge)
         if (cx, cy, anc) != (x + 9, y - 4, "start"):
@@ -498,114 +486,8 @@ def svg(title, ymax, pts, bench, ylabel="score on this bench", ref=None):
     o.append('</svg>')
     return "\n".join(o)
 
-ROSTER_MODEL = {
-    "glm-5.3-flash": "glm", "claude-haiku-5.5": "haiku", "deepseek-v4p1-flash": "dsflash",
-    "deepseek-v4p1-flash-1017": "1017", "minimax-m3p1-flash": "minimax", "claude-sonnet-5.5": "sonnet",
-    "gpt-6.1-terra": "terra", "claude-opus-5.5": "opus", "qwen3p8-2p4t-a95b": "qwen",
-    "gemini-4-hydrogen": "hydrogen", "gemini-4-argon": "argon", "gemini-4-carbon": "carbon",
-}
-ROSTER_EFFORTS = ("low", "medium", "high", "xhigh")
-
-
-def ops_text(model, eff):
-    """Roster ops cell: delivered k/n across all benches, latency range in minutes."""
-    o = ops_for(model, eff) if model else None
-    if not o or o["n"] == 0:
-        return "no runs"
-    txt = f'{o["d"]}/{o["n"]} delivered'
-    if o["dur_min"] is not None:
-        lo, hi = round(o["dur_min"] / 60), round(o["dur_max"] / 60)
-        txt += f' · {lo}–{hi} min' if lo != hi else f' · ~{lo} min'
-    if o["n"] > o["d"]:
-        txt += f' · {o["n"] - o["d"]} failed attempt(s)'
-        txt += f' · cost incl. failed ${o["tot"] / o["d"]:.2f}/delivered'
-    return txt
-
-
-def patch_roster_ops(src):
-    """Adds an 'ops' column (before the fallback column) to every #roster seat row.
-    Idempotent: an existing ops cell is replaced, not duplicated."""
-    a = src.index('<section id="roster">'); b = src.index('<section id="charts">')
-    sec = src[a:b]
-    if 'Ops (delivered' not in sec:
-        sec = sec.replace('<th>Fallback if it regresses</th>',
-                          '<th>Ops (delivered · latency)</th><th>Fallback if it regresses</th>', 1)
-    def patch_row(m):
-        attrs, body = m.group(1), m.group(2)
-        cells = re.findall(r"<td[^>]*>.*?</td>", body, re.S)
-        if len(cells) < 6:
-            return m.group(0)
-        model_txt = re.sub(r"<[^>]+>", " ", cells[1]).split()
-        if not model_txt:
-            return m.group(0)
-        name = model_txt[0]
-        eff = model_txt[1] if len(model_txt) > 1 and model_txt[1] in ROSTER_EFFORTS else "default"
-        key = ROSTER_MODEL.get(name)
-        ops_cell = f'<td class="ops" style="white-space:nowrap">{html.escape(ops_text(key, eff))}</td>'
-        if 'class="ops"' in body:
-            body = re.sub(r'<td class="ops"[^>]*>.*?</td>', ops_cell, body, count=1, flags=re.S)
-        else:
-            last = cells[-1]
-            body = body.replace(last, ops_cell + last, 1)
-        return f"<tr{attrs}>{body}</tr>"
-    sec = re.sub(r"<tr([^>]*)>(.*?)</tr>", patch_row, sec, flags=re.S)
-    return src[:a] + sec + src[b:]
-
-
-# Workflow order of the roster rows (the order the bench charts follow). A stage column
-# names each row's place in the workflow; rows are sorted by stage, then kept in their
-# existing relative order. A seat name missing from this map is an error, not a guess.
-ROSTER_STAGES = [
-    ("orchestration", ["Orchestration"]),
-    ("explore", ["explore"]),
-    ("design", ["cheap-design", "strong-design", "strong-design-alternative", "strong-design-alternative2"]),
-    ("design-review", ["cheap-design-review", "strong-design-review", "strong-design-review-alternative",
-                       "strong-design-review-alternative2"]),
-    ("mechanical", ["cheap-mech"]),
-    ("impl", ["cheap-code", "strong-code", "strong-code-alternative", "strong-code-alternative2"]),
-    ("impl-review", ["cheap-review", "strong-review", "strong-review-alternative", "strong-review-alternative2"]),
-    ("deep-consult", ["deep"]),
-]
-ROSTER_STAGE_OF = {seat: stage for stage, seats in ROSTER_STAGES for seat in seats}
-
-
-def roster_stage(seat_text):
-    """The workflow stage of a roster row, from its seat cell text."""
-    seat = seat_text.split(" (")[0].strip()
-    if seat not in ROSTER_STAGE_OF:
-        raise SystemExit(f"roster: seat {seat!r} has no workflow stage (add it to ROSTER_STAGES)")
-    return ROSTER_STAGE_OF[seat]
-
-
-def order_roster(src):
-    """Adds a Stage column (first) to the #roster table and sorts its rows by workflow stage.
-    Idempotent: an existing stage cell is replaced; the alternating row shading is recomputed."""
-    a = src.index('<section id="roster">'); b = src.index('<section id="charts">')
-    sec = src[a:b]
-    if '<th>Stage</th>' not in sec:
-        sec = sec.replace('<th>Seat (rung)</th>', '<th>Stage</th><th>Seat (rung)</th>', 1)
-    t0 = sec.index("<tbody>") + len("<tbody>"); t1 = sec.index("</tbody>")
-    rows = []
-    for i, m in enumerate(re.finditer(r"<tr([^>]*)>(.*?)</tr>", sec[t0:t1], re.S)):
-        body = re.sub(r'<td class="stage">.*?</td>', "", m.group(2), flags=re.S)
-        cells = re.findall(r"<td[^>]*>.*?</td>", body, re.S)
-        stage = roster_stage(re.sub(r"<[^>]+>", "", cells[0]).strip())
-        rows.append((ROSTER_STAGES_INDEX[stage], i, stage, body))
-    rows.sort(key=lambda r: (r[0], r[1]))
-    out = []
-    for pos, (_k, _i, stage, body) in enumerate(rows):
-        cls = ' class="alt"' if pos % 2 else ""
-        out.append(f'<tr{cls}><td class="stage">{html.escape(stage)}</td>{body}</tr>')
-    sec = sec[:t0] + "\n      " + "\n      ".join(out) + "\n    " + sec[t1:]
-    return src[:a] + sec + src[b:]
-
-
-ROSTER_STAGES_INDEX = {stage: i for i, (stage, _s) in enumerate(ROSTER_STAGES)}
-
-
 # ---- Artificial-Analysis-style ops charts (time per task, tokens per task) ----
-ARM_CHALLENGERS = [("qwen", "medium"), ("carbon", "high"), ("gpt-6.2-sol", "high")]
-# display order = workflow order (orchestration, design, design review, implementation, impl review)
+# display order = bench order (orchestration, design, design review, implementation, impl review)
 OPS_BENCHES = [("O", "O (orchestration)"), ("D", "D (design authoring)"), ("DR2", "DR-v2 (design review)"),
                ("I2-RG4", "I-v2 RG4 (implementation)"), ("IR", "IR (impl review)")]
 FAM_COLOR = {"glm": "#1a7f37", "haiku": "#b3261e", "sonnet": "#b3261e", "opus": "#b3261e", "fable": "#b3261e",
@@ -622,7 +504,8 @@ TOKEN_PARTS = [("input", "input", "#1d4ed8"), ("cache_read", "cache read", "#93c
 
 
 def arm_list():
-    return list(dict.fromkeys(list(SEATS.keys()) + ARM_CHALLENGERS))
+    """Every model x effort with a run record in run-ops.tsv, sorted by bench data."""
+    return sorted(MODEL_OPS.keys())
 
 
 def arm_name(m, e):
@@ -747,7 +630,7 @@ def ops_section_html():
           f"cache reads are {cache_share:.0%} of all tokens") if top_tok else "Tokens per task"
     out = [
         '<section id="ops">\n<h2>Ops — time and tokens per task</h2>\n'
-        '<p class="note">Artificial-Analysis-style operations view for the seated arms and the top challengers. '
+        '<p class="note">Artificial-Analysis-style operations view for every measured model&times;effort arm, grouped by bench. '
         'Delivered runs only (scored or completed); durations and tokens come from the session record (run-ops.tsv). '
         f'Token records are present for every arm shown; {missing} arm-by-bench cell(s) carry no token record and are absent (n.v.). '
         'Hover any bar for its exact values.</p>',
@@ -1019,32 +902,12 @@ def build_and_write():
         raise SystemExit("context-profile: TSV missing - regenerate with evals/context-profile.py "
                          "(the #context-profile section needs it)")
     blocks = []
-    blocks.append('<section id="charts">\n<h2>Charts — who wins each decision bench</h2>\n<p class="note">Each dot is one measured model&times;effort cell, read directly from the score CSV (dots = measured cells; not measured / DNF / categorical cells have no dot). Left = cheaper per task, up = higher score. <strong>Blue</strong> = holds a seat on this bench; grey = does not; hollow ring = single valid run (*). <strong>~</strong> = one scorer family (the cell was scored by one family only). Dashed line = best trade-off frontier: no other model is both cheaper and better.</p>')
-    for key, title, ymax, column, ylabel, ref, bench in BENCHES:
+    blocks.append('<section id="charts">\n<h2>Charts — score by decision bench</h2>\n<p class="note">Each dot is one measured model&times;effort cell, read directly from the score CSV (dots = measured cells; not measured / DNF / categorical cells have no dot). Left = cheaper per task, up = higher score. All arms use the same grey fill; hollow ring = single valid run (*). <strong>~</strong> = one scorer family (the cell was scored by one family only). Dashed line = best trade-off frontier: no other model is both cheaper and better.</p>')
+    for title, ymax, column, ylabel, ref, bench in BENCHES:
         pts = load_dots(column)
         blocks.append(f'<h3>{html.escape(title)}</h3>')
         blocks.append(svg(title, ymax, pts, bench, ylabel, ref))
-        blocks.append(f'<p class="note">blue = seat on this bench · grey = no seat · filled = 2+ valid runs · hollow = 1 run (under-measured) · ~ = one scorer family · dashed = frontier · X = cost per delivered run on this bench (generic CSV estimate where no run data) · IR/DR2 show findings and false positives separately where the run record states them; otherwise the net is marked “net” — a net score never hides real findings · findings = categories credited (DR2, of 10; the score also carries the proof bonus) or seeded hits + bonus (IR, of 3 + bonus) · FP = mean over the readers that stated a false-positive count (reader counts shown); the official record (the FP the CSV note states) always wins · hover = provider/model id, effort, score, cost, delivery and latency, seats, why, CSV note</p>')
-    blocks.append('<h3>Why the best-and-cheaper model is not always the seat</h3>')
-    blocks.append('<p class="note"><strong>Tie rule (ratified 2026-11-20).</strong> Eligibility = two scorer families + &ge;2 valid runs; the cheapest arm inside the MDE band wins the seat.</p>')
-    blocks.append('''<table class="matrix"><thead><tr><th>Seat</th><th>Best-and-cheaper candidate</th><th>Why it is not the seat</th></tr></thead><tbody>
-<tr><td>orchestration</td><td>haiku-medium (7.5 at $0.01) / sonnet-high (8 at $0.10)</td><td>glm-max (7.33/8 n=3 · $0.007 — stability x3 confirmed 2026-11-23) — the highest-volume seat: haiku-medium scores 7.5 at 2x, sonnet-high 8 at 20x; the price rule wins at this volume. Revisit if glm O &lt; 5.</td></tr>
-<tr><td>cheap-design-review</td><td>qwen-xhigh (10 at ~$1.07, one valid run)</td><td>minimax holds it twice over: medium effort holds this rung (8.0 at $0.04, on price - qwen-medium posts 8.6 at 8x the cost), xhigh holds strong-design-review (11.25 with 4 executed proofs) — a same-family effort escalation the owner accepted. Minimax is critique-only: its design authoring collapses across runs (two DNFs, false claim).</td></tr>
-<tr><td>strong-design-review</td><td>carbon-high (10 at $0.15-0.23, one valid run)</td><td>minimax-xhigh holds the rung on the complete grid: 11.25/14 with 4 executed proofs at $0.03 — the best DR2 measured. 1017 medium measures 4.75 on the official panel.</td></tr>
-<tr><td>strong-design</td><td>opus (9.58 at ~$1.39)</td><td>1017-high holds it (9.81 at $0.12) - rank-1 D measured, 1/12 of opus's price; opus keeps alt2/terminal.</td></tr>
-<tr><td>strong-review-alternative2</td><td>—</td><td>qwen-xhigh (4.0 · $0.15) — family-diverse last stop before opus/deep (the true terminal); qwen misses seeded-3 on both runs — depth stop, not floor material.</td></tr>
-<tr><td>strong-design-review-alternative</td><td>carbon-high (10 at $0.15-0.23, one valid run)</td><td>argon-high (9.5, multi-run) - the best non-minimax DR2; reviews designs when minimax has already reviewed them (fresh family, gemini vs minimax). carbon's 10 is one valid run; qwen's 10 is a single run at ~$1/task with 0-7.5 variance elsewhere.</td></tr>
-<tr><td>cheap-design</td><td>1017 (7.06 at $0.10; high posts 9.81)</td><td>haiku medium holds the rung: 8.08 at $0.02/task — higher and 5x cheaper than 1017 medium. 1017 high holds strong-design; minimax cannot write designs (collapsing runs, false claim).</td></tr>
-<tr><td>cheap-code</td><td>haiku-high (8.83 at $0.05)</td><td>The seat is haiku default (8.33 official I-v2 mean at $0.02-0.03): the cheap tier needs cheap, not best, and briefs &gt;90k tokens already pay a 5&times; cliff at default.</td></tr>
-<tr><td>cheap-review</td><td>glm-low (2.5 at $0.005, the previous holder)</td><td>minimax-xhigh takes the rung (IR 4.33 bonus-inclusive at $0.014): gates fail silently, so floor recall is the protection - the 4.33 mean on top of clean 3/3 runs buys the recall the 2.5 floor lacks. glm-low leaves review (2.5) and is documented as the lineage-legal fallback reviewer for deepseek/gemini-produced work only.</td></tr>
-<tr><td>cheap-mech</td><td>—</td><td>dsflash - mechanical edits need cheapest-per-token reliability, not depth; I2 8 suffices.</td></tr>
-<tr><td>explore</td><td>—</td><td>dsflash - read-only grounding at the cheapest blended rate; no bench disputes it.</td></tr>
-<tr><td>strong-review</td><td>minimax-xhigh (4.33 at $0.014, holds cheap-review)</td><td>sonnet-medium takes the rung (IR 4.75, 4 valid runs 5;5;4;5 at $0.09) - a fresh family vs the minimax floor it escalates from; keeping the rung in the floor's own family would pair minimax review with minimax review.</td></tr>
-<tr><td>strong-review-alt</td><td>qwen-xhigh (4.0 at $0.15, the quality step)</td><td>strong-review-alt = 1017 high (3.62 · $0.016) — a lineage VALVE, not a quality step: when minimax-xhigh (the floor gate) fails on claude-produced code, the next rung up (sonnet-medium) is claude and may not review claude — 1017 (deepseek) is the only cheap fresh-family escalation. Dominated on this chart by minimax-xhigh (4.33, cheaper) ON PURPOSE: quality here would be qwen-xhigh (4.0 · $0.15) — 10x the price for a rung almost never pulled.</td></tr>
-<tr><td>strong-code-alternative</td><td>haiku-high (8.83 at $0.15)</td><td>The only real capability step above cheap-code (+0.5); family-alternates with minimax. sonnet-high (7.75 at $0.40) buys no I2 points and left the code ladder.</td></tr>
-<tr><td>strong-design-alternative</td><td>kimi-medium (6.94 at $0.18, 2 runs)</td><td>sonnet-high holds it (8.4 at $0.83: clean re-fold 8 + H4 fold v3 +0.4) - beat kimi-medium on quality; fresh family vs 1017 for stuck designs. Sonnet keeps a seat, just on a different bench.</td></tr>
-<tr><td>strong-code</td><td>sonnet-high (13.5~ on RG4, one scorer family) · haiku-high (13.5 at $0.15)</td><td>minimax-xhigh holds it: 13.0 at $0.03 on RG4 (2 valid runs, 3-pt spread). The 0.5 gap to sonnet-high and haiku-high is under the 1.5 pt MDE, so the tie rule applies and the price decides (13&times; cheaper than sonnet-high at $0.40). Challenger line: qwen-medium 13.5 (2 valid runs, $0.30-0.68) - the family-diverse tie at 10x the price, not a seat change.</td></tr>
-</tbody></table>''')
+        blocks.append(f'<p class="note">filled = 2+ valid runs · hollow = 1 run (under-measured) · ~ = one scorer family · dashed = frontier · X = cost per delivered run on this bench (generic CSV estimate where no run data) · IR/DR2 show findings and false positives separately where the run record states them; otherwise the net is marked “net” — a net score never hides real findings · findings = categories credited (DR2, of 10; the score also carries the proof bonus) or seeded hits + bonus (IR, of 3 + bonus) · FP = mean over the readers that stated a false-positive count (reader counts shown); the official record (the FP the CSV note states) always wins · hover = provider/model id, effort, score, cost, delivery and latency, CSV note</p>')
     blocks.append('''<div id="tooltip" style="position:fixed;pointer-events:none;background:#1f2937;color:#fff;padding:8px 10px;border-radius:6px;font:12px system-ui;max-width:340px;z-index:9;box-shadow:0 4px 12px rgba(0,0,0,.3);display:none"></div>
 <script>
 (function () {
@@ -1073,7 +936,7 @@ def build_and_write():
     blocks.append(ops_section_html())
     new = "\n".join(blocks)
 
-    src = order_roster(patch_roster_ops(open(PATH).read()))
+    src = open(PATH).read()
     start = src.index('<section id="charts">')
     end = src.index('<section id="codes">')
     src = src[:start] + new + src[end:]

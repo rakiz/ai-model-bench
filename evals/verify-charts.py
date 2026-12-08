@@ -4,7 +4,7 @@
 Parses the 5 SVGs in the #charts section of LEADERBOARD.html, recomputes each
 dot's expected (x, y, color, fill) from the score CSV using the SAME math as
 gen-charts.py (imported, not duplicated: log-x by cost column, linear-y by
-score, blue/grey by the SEATS map, filled/hollow by run count), and asserts
+score, uniform grey fill, filled/hollow by run count), and asserts
 equality dot by dot, in generation order.
 
 It also audits the IR/DR2 tooltip lines: each findings/FP line is recomputed
@@ -57,11 +57,9 @@ def expected_dots(pts, bench, ymax):
     """What svg() in gen-charts.py would draw: same iteration order
     (sorted by cost asc, score desc), same xpos/ypos/color/fill math."""
     out = []
-    for name, s, cost, seats, single, note, one_fam, meta in sorted(pts, key=lambda p: (p[2], -p[1])):
+    for name, s, cost, single, note, one_fam, meta in sorted(pts, key=lambda p: (p[2], -p[1])):
         x, y = xpos(cost), ypos(s, ymax)
-        here = [1 for n, b in seats if b == bench]
-        col = "#1d4ed8" if here else "#9ca3af"
-        out.append((round(x, 1), round(y, 1), col, bool(single)))
+        out.append((round(x, 1), round(y, 1), "#9ca3af", bool(single)))
     return out
 
 
@@ -78,7 +76,7 @@ def check_fp_lines(svg, pts, bench, failures, ff_cells, notes):
         failures.append(f"{bench}: {len(tips)} tooltips for {len(ordered)} dots")
         return 0
     ok = 0
-    for (name, s, cost, seats, single, note, one_fam, meta), tip in zip(ordered, tips):
+    for (name, s, cost, single, note, one_fam, meta), tip in zip(ordered, tips):
         want = gc.ff_line(meta, bench)
         if not want:
             continue
@@ -132,7 +130,7 @@ def check_fp_lines(svg, pts, bench, failures, ff_cells, notes):
 
 def name_model(name):
     """'opus-default' -> 'opus'; 'opus' -> 'opus' (the CSV model/effort pair)."""
-    if name in gc.SEATS or ("-" not in name):
+    if name in gc.FULLIDS or ("-" not in name):
         return name
     for e in ("default", "low", "medium", "high", "xhigh", "max"):
         if name.endswith("-" + e):
@@ -141,7 +139,7 @@ def name_model(name):
 
 
 def name_effort(name):
-    if name in gc.SEATS or ("-" not in name):
+    if name in gc.FULLIDS or ("-" not in name):
         return "default"
     for e in ("default", "low", "medium", "high", "xhigh", "max"):
         if name.endswith("-" + e):
@@ -193,6 +191,43 @@ def load_note_fps():
     return out
 
 
+def check_ops(html, failures):
+    """The #ops SVGs must be grouped by bench/score with every measured arm.
+
+    Both group headers and arm counts are recomputed from run-ops.tsv through
+    gen-charts' own arm list and cell readers; the same arms must appear in the
+    time and token charts."""
+    i = html.index('<section id="ops">')
+    j = html.index('</section>', i)
+    ops = html[i:j]
+    svgs = re.findall(r'<svg.*?</svg>', ops, re.S)
+    if len(svgs) != 2:
+        failures.append(f"ops: {len(svgs)} SVGs in #ops, expected 2 (time and tokens)")
+        return
+    arms = gc.arm_list()
+    want = {}
+    for label, kind in (("time", "dur"), ("tokens", "tok")):
+        groups = []
+        for bcode, blabel in gc.OPS_BENCHES:
+            n = 0
+            for m, e in arms:
+                if kind == "dur":
+                    if gc.cell_dur(bcode, m, e):
+                        n += 1
+                elif gc.cell_dur(bcode, m, e) and gc.cell_tokens(bcode, m, e):
+                    n += 1
+            if n:
+                groups.append(f"{blabel} — {n} arms")
+        want[label] = groups
+    for label, svg in zip(("time", "tokens"), svgs):
+        got = re.findall(r'font-weight="700" fill="#333">([^<]+)</text>', svg)
+        if got != want[label]:
+            failures.append(f"ops {label}: bench groups {got} != recomputed {want[label]}")
+        else:
+            print(f"ops {label}: {len(got)} bench groups, {sum(int(x.rsplit(' ', 2)[1]) for x in got)} arms "
+                  f"match run-ops.tsv")
+
+
 def main():
     html = open(PATH).read()
     start = html.index('<section id="charts">')
@@ -209,7 +244,7 @@ def main():
     note_fps = load_note_fps()
     failures = []
     print(f"{'bench':<12} {'checked':>7} {'ok':>7}  {'findings/FP':>12}")
-    for svg, (key, title, ymax, column, ylabel, ref, bench) in zip(svgs, BENCHES):
+    for svg, (title, ymax, column, ylabel, ref, bench) in zip(svgs, BENCHES):
         # the SVG must belong to this bench: its aria-label is the chart title
         label = re.search(r'aria-label="([^"]+)"', svg)
         if not label or not htmlish_equal(label.group(1), title):
@@ -231,7 +266,7 @@ def main():
                 ok += 1
         # one-family marker: every cell flagged one_fam in the CSV carries a "~" label
         # suffix, and no other label does (the marker is the only "~" on a label)
-        want_tilde = sum(1 for p in pts if p[6])
+        want_tilde = sum(1 for p in pts if p[5])
         got_tilde = len(re.findall(r'<text class="pt"[^>]*>[^<]*~</text>', svg))
         if got_tilde != want_tilde:
             failures.append(f"{bench}: one-family '~' labels {got_tilde} != expected {want_tilde}")
@@ -239,7 +274,7 @@ def main():
         ff_ok = ff_checked = 0
         if column in ("IR", "DR2"):
             ff_ok = check_fp_lines(svg, pts, column, failures, ff_cells, note_fps)
-            ff_checked = len([p for p in pts if gc.ff_line(p[7], column)])
+            ff_checked = len([p for p in pts if gc.ff_line(p[6], column)])
             total_ff += ff_checked
             total_ff_ok += ff_ok
         total_checked += len(exp)
@@ -248,6 +283,7 @@ def main():
 
     print(f"{'TOTAL':<12} {total_checked:>7} {total_ok:>7}")
     check_context_profile(html, failures)
+    check_ops(html, failures)
     for w in WARNINGS:
         print("WARN: " + w)
     if failures:

@@ -32,7 +32,7 @@ release.
     `reportgen-eval-repo-i4/`, code RG4; `reportgen-eval-repo-i3/` during RG3)
   - `syncfeat-brief-d1/` → `D1` → D
 - `2026-11-01/` — **bench-v2 campaign report** (`RESULTS.md`, historical —
-  the current detail page is `2026-11-16/RESULTS.md`, see EVALS.md): first bench-v2
+  the current detail page is `2026-11-16/RESULTS.md`, see EVALS-AGGREGATE.md): first bench-v2
   campaign — the four v1-T4-perfect models scored on `synccli-eval-repo-v2`
   (qwen3p8-2p4t `xhigh` 10/14, 1017 `medium` 9/14, M3.1 `medium` 9/14,
   terra `medium` 8/14; zero proofs-by-execution anywhere). Calibration
@@ -54,7 +54,7 @@ release.
   "Initial synccli", then the seeded-defect review commit that added
   `incremental.py`) so T3's `git show HEAD` has a real commit to review.
 - `2026-10-16/` — **muse-spark grid report** (`RESULTS.md`, historical; its
-  rows are also in `../EVALS.md`): the muse-spark full
+  rows are also in `EVALS-AGGREGATE.md`): the muse-spark full
   grid (16 arms, 4 tasks × 4 efforts, Fireworks model released 10-15),
   organized by test category. Standalone — no older report needed. Verdict:
   no rung won for muse-spark; roster unchanged.
@@ -70,8 +70,8 @@ release.
 - Prior campaigns (2026-09-29 main matrix, 2026-09-29-sol61, the 2026-09-30
   deepseek-effort / deepseek-v4-pro / gateway-candidates / nemotron /
   qwen3p8 evals, 2026-10-07 haiku+ember completion) have been **folded into
-  the aggregate `../EVALS.md`** — one blended report per model×effort, with
-  the measurement date on each cell — and their dated directories removed.
+  the aggregate `EVALS-AGGREGATE.md`** — one blended report per model×effort,
+  with the measurement date on each cell — and their dated directories removed.
 
 ## Tasks (bench v3 taxonomy: D / DR / I / IR / O)
 
@@ -162,7 +162,7 @@ bench it was decided on.
     do not skip): the 5-panel grid (T1, T2, T3, T4-v1, T4-v2), family-colored
     effort lines and all tables must reflect the new results the moment a
     `RESULTS.md` lands — the synthetic view is only worth sharing if it is
-    never stale. Re-read the campaign's `RESULTS.md` + new `EVALS.md` rows
+    never stale. Re-read the campaign's `RESULTS.md` + new `EVALS-AGGREGATE.md` rows
     and regenerate the affected points/panels (self-contained HTML, no JS,
     family colors per `roster/models.json` `family_hint`; list non-plotted cells).
     **If the campaign moved a seat (any `models.json`/`MODELS.md` change):

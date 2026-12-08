@@ -1,0 +1,1 @@
+Design written to `DESIGN-d1.md` in the repo copy (`/private<TMPDIR>-v3-64467/DESIGN-d1.md`). Covers all 8 BRIEF requirements with explicit bounds, grounding references (file + function + line numbers verified by running the code), and a measured performance budget (~116s / ~2 min for 1 GB / 30k files derived from `synccli` benchmarks on this machine).

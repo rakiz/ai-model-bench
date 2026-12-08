@@ -1,0 +1,8 @@
+[0m
+> build · grok-4.7
+[0m
+[91m[1mError: [0mGrok 4.7 is currently experiencing issues. We are actively working to resolve the issue. In the meantime, you might want to use a different model.
+~/dev-workflow-kit/evals/run-eval-v5.sh: line 109: 54524 Terminated: 15          sleep 300
+~/dev-workflow-kit/evals/run-eval-v5.sh: line 118: 54525 Terminated: 15          sleep "$TIMEOUT_SECS"
+warn: no assistant text found for session eval-2026-12-04-T1-github-copilot-grok-4-7-complete-grid-retry-2026-12-04-a1 — no-report marker written (DNF re-run signal)
+run dir: <TMPDIR>-v3-legacy-54497 (cost/tokens: sqlite3 ~/.local/share/opencode/opencode.db, session title eval-2026-12-04-T1-github-copilot-grok-4-7-complete-grid-retry-2026-12-04-a1)

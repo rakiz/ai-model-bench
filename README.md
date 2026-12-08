@@ -58,6 +58,7 @@ The ordered checklist, cost guard, validity rules and closing procedure are in [
 - **Dated pages:** each campaign writes `evals/<date>/RESULTS.md`, with per-run detail, decisions and the evidence chain. These are historical reports; older campaigns were folded into the aggregate and their raw directories retired (git history only).
 - **The blended report:** [`docs/EVALS-AGGREGATE.md`](docs/EVALS-AGGREGATE.md) is the single aggregate of every model ever tested here, blended across campaigns with the date each cell was measured. It carries the score tables, price table and the notes explaining each decision. The current detailed matrix-completion campaign is `evals/2026-11-16/RESULTS.md`; its cell-level source of truth is `evals/2026-11-16/grid2-scores.csv` (per-cell official panel means) → `evals/2026-11-16/grid2-run-scores.tsv` (per run) → `evals/2026-11-16/runs.tar.gz` (deliverables).
 - **The leaderboard:** [`index.html`](index.html) renders the charts and tables at https://rakiz.github.io/ai-model-bench/. Every score shown traces through cell → per-run rows → logs/deliverables → the dated report.
+- **The coverage index:** [`docs/MODELS-TESTED.md`](docs/MODELS-TESTED.md) is maintained at campaign close: one row per measured cell (model × bench × effort) with dates, campaign pointer, measured cost and tokens, plus catalog pulls, not-evaluated decisions and rates.
 
 ## Methodology
 
@@ -84,6 +85,7 @@ Scores are **never compared across versions of the same stage**, nor across diff
 ## References
 
 - [Eval protocol — stable measurement contract](docs/PROTOCOL.md)
+- [Tested-models coverage index](docs/MODELS-TESTED.md)
 - [Bench v3 design — approved task taxonomy and gates](docs/BENCH-V3-DESIGN.md)
 - [Eval corpus guide](docs/corpus.md)
 - [Blended results](docs/EVALS-AGGREGATE.md)

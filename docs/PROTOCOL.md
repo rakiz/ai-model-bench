@@ -266,9 +266,16 @@ Run the steps in order. A step that fails stops the campaign; do not skip ahead.
    `2026-11-16`.
 7. **`harness/build-matrix.py` + `harness/gen-charts.py` + `harness/verify-charts.py`** (must print OK).
 8. **`RESULTS.md` + the ledger fold** (`harness/extract-runs.py` / runs ledger).
-9. **Close the campaign when superseded** (manual, no tool yet): append a closing
+9. **Update `docs/MODELS-TESTED.md`**: one row per measured cell (model,
+   bench + version, effort, runs, date, campaign pointer, measured cost
+   and tokens), a diagnostic-runs subsection and the catalog-rates table;
+   refresh the catalog-pull table (the pull itself happens at campaign
+   start, README "Pricing"), and record every catalog model deliberately
+   not evaluated with a reason and a date. This list is a floor, not a
+   ceiling — the registry must be complete before the campaign is closed.
+10. **Close the campaign when superseded** (manual, no tool yet): append a closing
    line to the status file and keep the campaign file as the record.
-10. **No commit or push without the owner's explicit go on the shown diff.**
+11. **No commit or push without the owner's explicit go on the shown diff.**
    Briefs never carry a commit or push instruction. The agent permission rails
    enforce it: push = deny, commit = ask.
 

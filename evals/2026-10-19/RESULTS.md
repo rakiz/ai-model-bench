@@ -11,7 +11,7 @@ T2 re-executed objectively (`python3 -m unittest` in each run dir).
 **Comparison baseline**: prior campaigns' results are restated alongside
 (each table carries the old arms). Prior reports:
 `../2026-10-16/RESULTS.md` (muse-spark grid), `../2026-10-15/RESULTS.md`
-(methodology), `../../EVALS.md` (aggregate).
+(methodology), `../EVALS-AGGREGATE.md` (aggregate).
 
 **MiMo-V2.6-Pro: NOT available** — no id on the AI Gateway catalog nor on
 Fireworks (`opencode models` checked 2026-10-19). Re-check when a provider

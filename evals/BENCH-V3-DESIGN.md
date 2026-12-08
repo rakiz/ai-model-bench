@@ -8,7 +8,7 @@ supersedes §1 item 4's "rung-relevant only" re-baseline recommendation and
 supersedes §6.2's haiku "skip" row.
 
 This document only proposes. No fixture is created, no `run-eval` script is
-touched, no `EVALS.md`/`README.md`/`roster/MODELS.md` row changes until the owner
+touched, no `EVALS-AGGREGATE.md`/`README.md`/`roster/MODELS.md` row changes until the owner
 approves the open decisions at the end.
 
 **Leakage note (v2):** this is a public repo. Sections 3–5 deliberately do
@@ -38,7 +38,7 @@ Four goals, one hard constraint:
 
 1. **I-v2 (impl, second generation)** — T2 is saturated: every model with a
    verifiable recorded cell PASSes (all cheap/mid cells 10-14→11-10 in
-   `EVALS.md`). Two cells are qualitative-only (sonnet-5.5 and opus-5.5,
+   `EVALS-AGGREGATE.md`). Two cells are qualitative-only (sonnet-5.5 and opus-5.5,
    09-29, "PASS", costs n.t.) — the honest statement is "every measured
    cell passes; the two 09-29 strong-tier cells are unverifiable
    single-pass judgments". Either way it cannot arbitrate an impl rung.
@@ -66,7 +66,7 @@ enforced caps.
 
 | Lesson | Source | Design consequence |
 |---|---|---|
-| The T1 red-baseline execution trap caught every model ever tested | `EVALS.md` Standing lessons | Execution-forcing traps discriminate — but must be non-statically solvable (carbon solved v1's statically, 11-10 §3) |
+| The T1 red-baseline execution trap caught every model ever tested | `EVALS-AGGREGATE.md` Standing lessons | Execution-forcing traps discriminate — but must be non-statically solvable (carbon solved v1's statically, 11-10 §3) |
 | Zero proofs-by-execution across all DR-v2 arms; +4 bonus never earned, real ceiling 10 | `2026-11-01/RESULTS.md` | Gate D/I-v2 on the REACHABLE max; honesty bonuses must be demonstrably earnable in the pilot or dropped from the max |
 | Terra `medium` scored 8/14 without opening the code; sol 2/14 the same shape | `2026-11-01/`, `2026-11-10/RESULTS.md` | Code-groundedness is a scored component, not a bonus (§3.5, §4.4) |
 | Cat-3 borderline debates needed owner rulings; Example-FP ≠ deduction | `RUBRIC-T4V2.md`, 11-01 calibration | Every category ships with counts/does-not-count pairs + half-credit triggers, frozen BEFORE the pilot (§3.6, §4.6) |
@@ -74,7 +74,7 @@ enforced caps.
 | v1/v2 scores never compared across benches; each rung decision cites its bench | `README.md` v2 policy | Carried into v3 (§2.2) |
 | Delegation: arm cost = parent + ALL children, named | `README.md` delegation rule | I/D briefs forbid delegation; parent-only scoring is the primary construct (§6.5) |
 | 0 FP across all four best DR-v1 models (11-01) is GOOD behavior | `2026-11-01/RESULTS.md` | "Zero FPs" is never read as a fixture defect (§5.6) |
-| Single-run arms are provisional (minimax variance lesson) | `EVALS.md` | Pilot best/worst arms get 2 runs; thresholds set above measured variance (§5.4) |
+| Single-run arms are provisional (minimax variance lesson) | `EVALS-AGGREGATE.md` | Pilot best/worst arms get 2 runs; thresholds set above measured variance (§5.4) |
 
 ---
 
@@ -105,7 +105,7 @@ Rules:
   `2026-11-01/RESULTS.md` §Methodology): one row per fixture in README's
   contents list: `fixture dir → fixture code → title token → task codes`.
 
-### 2.2 Migration mapping (top of `EVALS.md`)
+### 2.2 Migration mapping (top of `EVALS-AGGREGATE.md`)
 
 ```text
 T1  = O       (orchestration, fixture SYNC1)
@@ -125,7 +125,7 @@ decided on.
 
 - `evals/README.md`: task table rewrite, fixture mapping rows, version
   policy paragraph (~30 lines).
-- `EVALS.md`: mapping header + no row edits (historical rows keep T-names,
+- `EVALS-AGGREGATE.md`: mapping header + no row edits (historical rows keep T-names,
   interpreted via the table).
 - `run-eval.sh` / `run-eval-v2.sh` (**both retired 2026-11-17 — SUPERSEDED,
   git history only**, replaced by `run-eval-v5.sh` for the legacy benches):
@@ -745,7 +745,7 @@ decision data. Full matrix below anyway, with the stage marked.
 ### 6.2 The matrix (model × bench, corrected cost basis)
 
 Cost basis corrections per review: **opus/sonnet have no per-task cells in
-EVALS.md** (09-29 costs n.t.) — derived here as recorded 4-task totals ÷ 4
+EVALS-AGGREGATE.md** (09-29 costs n.t.) — derived here as recorded 4-task totals ÷ 4
 (opus $1.03/4t → ~$0.26/task; sonnet $0.52/4t → ~$0.13/task) × the I-v2/D
 multipliers (I-v2 ≈ 2.5× v1-T2 size, D ≈ 1.5× v1-T4), with lower
 confidence flagged; **carbon's estimate uses its recorded high-effort cells**

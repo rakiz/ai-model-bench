@@ -124,7 +124,7 @@ Reading:
   (glmmax2/2b, $0) were operator error (model id dashes-vs-dots copied from a session
   title) — post-mortem + lesson in `glmmax-confirmation.status.txt`. Folded:
   grid2-run-scores.tsv (5 rows), grid2-scores.csv (glm,max O8 → 7.33, n=3),
-  run-ops.tsv (regenerated, 486 runs), reasons.py, roster/MODELS.md, EVALS.md,
+  run-ops.tsv (regenerated, 486 runs), reasons.py, roster/MODELS.md, EVALS-AGGREGATE.md,
   LEADERBOARD.html. **No further O runs planned — the next O evaluation trigger is the
   GLM-5.4 catchup (watch item §3) or another model release, not more O arm repetitions.**
 
@@ -146,6 +146,6 @@ and grok is dominated on price at sonnet-class cost ($0.15-0.33/task for mid-tie
 scores). `strong-design-review-alternative2` is vacated (no holder; argon-high
 remains the only measured alternative). Folded: grid2-run-scores.tsv (+5),
 grid2-scores.csv (grok,default row), run-ops.tsv (495 runs), MODELS.md rung cell,
-EVALS.md grok row, COMPARATORS.md watch item, LEADERBOARD regenerated
+EVALS-AGGREGATE.md grok row, COMPARATORS.md watch item, LEADERBOARD regenerated
 (verify-charts 200/200 dots, 87/87 tooltips). build-ops/gen-charts: grok added to
 the title-parser and FULLIDS maps.

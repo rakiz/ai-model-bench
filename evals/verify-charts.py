@@ -301,11 +301,11 @@ def check_context_profile(html, failures):
         first = next((i for i, (x, y) in enumerate(zip(pl, el)) if x != y), min(len(pl), len(el)))
         failures.append(f"context-profile: published section != section regenerated from the TSV "
                         f"(first difference at line {first + 1}); regenerate with gen-charts.py")
-    # the usage distribution is an EVALS.md observation, never a leaderboard statement
+    # the usage distribution is an EVALS-AGGREGATE.md observation, never a leaderboard statement
     for banned in ("Cost concentration", "of haiku sessions", "peak 400K", "sessions peak"):
         if banned in published:
             failures.append(f"context-profile: usage statistic {banned!r} found in the leaderboard section "
-                            f"(usage observations belong in EVALS.md)")
+                            f"(usage observations belong in EVALS-AGGREGATE.md)")
     n_cells = published.count("<td>")
     n_pts = len(re.findall(r'<circle class="pt"', published))
     n_lines = len(re.findall(r'<polyline class="cp-curve"', published))

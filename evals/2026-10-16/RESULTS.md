@@ -156,7 +156,7 @@ thread, undefined deletions/renames, no instance lock, hardcoded config,
 deployed rung is **unchanged: `strong-design-review` = gpt-6.1-sol**
 (`models.json` — deliberate, commit `a5f8a6e`); argon `high` sits at
 `-alternative` as a candidate to move up, **PENDING OWNER DECISION**
-(`EVALS.md` argon row). Spark `medium`/`xhigh` tie both at 9/10 0FP in the
+(`EVALS-AGGREGATE.md` argon row). Spark `medium`/`xhigh` tie both at 9/10 0FP in the
 same price class ($0.076–0.089) — a tie is not a win under the per-task rule
 (price over speed only breaks ties in the cheaper model's favor; there is no
 tie to break).
@@ -208,7 +208,7 @@ class; T1 passes only at `high` @ $0.174 (2× sol). Documented fallback for
     reviewer, hopelessly priced for the floor.
   - T4: 7/10 (`low`), **6/10 (`high`)**, 9/10 0FP (`medium` $0.0890,
     `xhigh` $0.0759).
-  - **No rung won.** Kept out; see `../../EVALS.md`.
+  - **No rung won.** Kept out; see `../EVALS-AGGREGATE.md`.
 - **Effort anomaly on spark — non-monotone, twice**: T1 `xhigh` hallucinates
   a baseline the `high` run caught; T4 `high` (6/10) scores *below* `low`
   (7/10). Reinforces the standing rule: **never trust effort monotonicity —

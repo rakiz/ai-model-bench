@@ -7,7 +7,7 @@ K3.1 Pro — 1M context, image input, reasoning; efforts low/medium/high/max).
 Made addressable via a custom config (`OPENCODE_CONFIG=…/evalcfg/cfg-original.jsonc`);
 smoke test OK. Harness: `evals/run-eval.sh` (v1 bench, `synccli-eval-repo`),
 7 screening arms in fixed order. Methodology per `evals/README.md`;
-incumbents from `../EVALS.md`.
+incumbents from `../EVALS-AGGREGATE.md`.
 
 **Pricing note:** the opencode DB records `$0.00` for this custom-config
 provider, so cost is computed from tokens at Fireworks' serverless rate.

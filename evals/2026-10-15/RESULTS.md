@@ -62,7 +62,7 @@ sanity-check only.
 
 Reused, not rerun (grids complete from prior campaigns): haiku-5.5 full grid
 (10-07), sonnet-5.5 grid (09-29). Their per-task costs were not archived —
-see the folded rows in `../../EVALS.md`, marked `n.t. (total only)`.
+see the folded rows in `../EVALS-AGGREGATE.md`, marked `n.t. (total only)`.
 
 ## Older campaigns — quality data (folded, with dates; per-task costs not archived)
 

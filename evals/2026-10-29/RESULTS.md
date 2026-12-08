@@ -80,7 +80,7 @@ one tool call).
 
 | Rung (task) | Incumbent | mai-code-1.1-flash | Line call |
 |---|---|---|---|
-| impl / cheap-code (T2) | glm-flash `high` — PASS, **$0.00525** avg over 2 runs (10-16, `EVALS.md`); rung ladder ~$0.007/task | PASS, $0.0075, single run | **Keep glm.** Quality tie (both one-line minimal fixes, suite green); mai-code pays +43% per task and is dearer per MTok ($0.20/$1.20 vs $0.15/$0.50). No price win, no quality win. |
+| impl / cheap-code (T2) | glm-flash `high` — PASS, **$0.00525** avg over 2 runs (10-16, `EVALS-AGGREGATE.md`); rung ladder ~$0.007/task | PASS, $0.0075, single run | **Keep glm.** Quality tie (both one-line minimal fixes, suite green); mai-code pays +43% per task and is dearer per MTok ($0.20/$1.20 vs $0.15/$0.50). No price win, no quality win. |
 | cheap-review (T3) | haiku-5.5 `default` — **3/3, 0 FP @ $0.0063** (proven over a 6-variant grid) | 2 clean + 1 wrong-branch (2.5/3 at best), 0 FP @ $0.0079 (single run) | **Keep haiku.** Equal quality at best (seed 2 was found on the wrong branch — `copy_many`'s `except Exception` instead of `copy_file`'s `except OSError: pass`), +25% cost, +33% input rate, 2.4× output rate. Single-run vs proven. |
 | cheap-design-review (T4) | minimax-m3p1-flash `medium` — **10/10, 0 FP @ $0.0082** (confirmed 3 runs) | 7/10, 0 hard FP @ $0.0043 | **Keep M3.1.** mai-code is 47% cheaper per run but loses 3 of 10 categories — the "price beats speed" rule buys nothing on a quality deficit. Also behind the previous incumbent old-flash 9/10 @ $0.0076. |
 | explore (T1 as probe) | old deepseek flash `low` — tier-1 plans, $0.0066–0.0080 | T1 PARTIAL @ $0.0096 — more expensive AND worse (missed the red baseline deepseek `low` catches: PARTIAL) | **Keep deepseek.** Dominated on both axes. |

@@ -8,7 +8,7 @@ marked * are single-valid-run and provisional.
 
 ## Tasks and codes
 
-Bench-v3 task codes (EVALS.md migration table): O = orchestration (fixture
+Bench-v3 task codes (EVALS-AGGREGATE.md migration table): O = orchestration (fixture
 SYNC1), I-v2 = impl (fixture RG3, /14), D = design authoring (substrate D1
 + snaputil, /11), IR = impl-review (fixture SYNC1, /3), DR-v2 = design-review
 (fixture SYNC2, /14). Runners: `run-eval-v4.sh` (I-v2/D), new

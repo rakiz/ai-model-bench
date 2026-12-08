@@ -70,7 +70,7 @@ never in this public repo; grep for leakage before campaigns (§3.8 of BENCH-V3-
 - Queue: roster models first, expensive/unknown last.
 - Campaign lifecycle (2026-11-17): while a campaign is OPEN, its per-run
   artifacts live in `evals/<date>/runs/` and its logs in `evals/<date>/logs/`
-  (plain files). Once closed (scored + folded into RESULTS.md/EVALS.md +
+  (plain files). Once closed (scored + folded into RESULTS.md/EVALS-AGGREGATE.md +
   leaderboard regenerated), the runs are archived as `runs.tar.gz` and the
   logs gzipped in place. **No `raw/` trees, ever** — run dirs are extracted
   into `runs/` at extraction time and never committed as raw trees; retired
@@ -83,7 +83,7 @@ never in this public repo; grep for leakage before campaigns (§3.8 of BENCH-V3-
 - Costs via session titles `eval-<date>-*` (parent + children roll-up,
   `grid2-costs.tsv`). Status per run: `<date>/logs/grid*/_status.txt`.
 - After the grid: score everything (fresh scorer per run, rubric-strict),
-  fold into EVALS.md (the aggregate) + `<date>/RESULTS.md` (the detail),
+  fold into EVALS-AGGREGATE.md (the aggregate) + `<date>/RESULTS.md` (the detail),
   then regenerate the HTML (below). Double-scoring (§5.2) when budget allows.
 
 ## 4. LEADERBOARD.html — structure (DO NOT restructure or delete sections)
@@ -108,7 +108,7 @@ never in this public repo; grep for leakage before campaigns (§3.8 of BENCH-V3-
   run `python3 gen-charts.py`, it rewrites the `#charts` section (with `#ops`) and re-inserts the `#context-profile` section (before `#codes`) from `evals/context-profile.tsv`, which `evals/context-profile.py` writes from the local opencode session store (a point-in-time snapshot of a live store; its header line identifies the snapshot).
 - Matrix/roster updates: edit the existing rows in place. Never regenerate
   the file from scratch, never `git checkout` a dirty tree, never delete
-  sections to "simplify". History belongs in `EVALS.md`, not in deleting.
+  sections to "simplify". History belongs in `EVALS-AGGREGATE.md`, not in deleting.
 - Every bench score shown must trace through the chain: **grid2-scores.csv
   (cell) → grid2-run-scores.tsv (per-run rows) → runs.tar.gz + campaign logs
   (evidence) → RESULTS.md (narrative)**.

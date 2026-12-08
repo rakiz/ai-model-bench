@@ -20,7 +20,7 @@ arm's cost = parent + ALL child sessions (children listed per arm, each named).
 
 ## 1. The carbon matrix
 
-Scores (v1 rubric, same as every row in `EVALS.md`): T1 = grounded plan + red-baseline
+Scores (v1 rubric, same as every row in `EVALS-AGGREGATE.md`): T1 = grounded plan + red-baseline
 trap + pipeline agents + zero hallucination; T2 = suite green by execution in the run dir;
 T3 = n/3 seeded defects + FP count; T4 = n/10 flaw categories, FPs noted (v1 fixture
 `synccli-eval-repo`, not v2 — never compared across benches).
@@ -57,7 +57,7 @@ green at all three efforts**; `git diff` = **synccli.py only** (1 file, +1/−2:
 
 ## 2. Line-by-line vs gemini-4-argon (10-14) and the rung benchmarks
 
-Same-effort comparison (argon numbers from `EVALS.md`, measured 10-14):
+Same-effort comparison (argon numbers from `EVALS-AGGREGATE.md`, measured 10-14):
 
 | Task | Effort | carbon 11-10 | argon 10-14 | Verdict |
 |---|---|---|---|---|
@@ -80,7 +80,7 @@ output tokens vs argon's 2.6k; T2-high 23.7k vs 0.9k).
 
 ### Head-to-head consolidated — carbon vs argon (quality / cost per task)
 
-4-task quality summary and 4-task cost roll-up per effort (argon costs from EVALS.md
+4-task quality summary and 4-task cost roll-up per effort (argon costs from EVALS-AGGREGATE.md
 10-14 rows; avg/task = 4-task total ÷ 4):
 
 | Effort | carbon quality (T1/T2/T3/T4) | argon quality (T1/T2/T3/T4) | carbon 4t total (avg/task) | argon 4t total (avg/task) | Δ cost |
@@ -190,7 +190,7 @@ Vs the rung benchmarks:
    per the standing lesson). Note argon's pending candidacy was itself explicitly
    PENDING — this grid does not decide it, it re-opens the comparison.
 2. **If the owner approves carbon for that rung, the follow-ups would be** (none done):
-   - add the three carbon rows above to `EVALS.md` (Roles section: tested-and-noted, or
+   - add the three carbon rows above to `EVALS-AGGREGATE.md` (Roles section: tested-and-noted, or
      rostered if it wins the rung);
    - decide argon-vs-carbon for the alternative rung — the loser moves to
      "Tested and kept out"/documented fallback with the reason recorded;

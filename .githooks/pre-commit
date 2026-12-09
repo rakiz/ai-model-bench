@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Refuse a commit when a public-bench gate fails. Requires python3 only.
+set -u
+cd "$(dirname "$0")/.." || exit 1
+check() {
+  name="$1"; shift
+  if out="$("$@" 2>&1)"; then
+    printf 'pre-commit: %s OK\n' "$name"
+  else
+    rc=$?
+    printf 'pre-commit: %s FAILED (exit %s)\n%s\n' "$name" "$rc" "$out" >&2
+    exit 1
+  fi
+}
+check "check-decoupling.py" python3 harness/check-decoupling.py
+check "verify-charts.py" python3 harness/verify-charts.py

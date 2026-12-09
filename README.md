@@ -9,15 +9,22 @@ Evaluation data and campaign records live in [`evals/`](docs/corpus.md); runners
 ## Contents
 
 - [What this repository is](#what-this-repository-is)
+- [Workflow](#workflow)
 - [How to run it](#how-to-run-it)
 - [How to read results](#how-to-read-results)
 - [Methodology](#methodology)
+- [History map](#history-map)
 - [References](#references)
 
 Repository tree (curated layout — `evals/` holds evaluation-produced data only):
 
 ```
 README.md                  this page
+RULES.md                   repository operating invariants
+TODO.md                    live roadmap of phases
+INPROGRESS.md              the single active item
+CHANGELOG.md               notable changes
+LICENSE                    MIT license text
 index.html                 generated leaderboard (Pages serves it at the repo root URL)
 harness/                   runners, campaign driver, scoring and chart scripts
 docs/                      protocol, design, comparator and rubric documents, corpus
@@ -81,6 +88,16 @@ Every measured cell carries the campaign date that produced it (e.g. `low — 10
 ### Cross-bench policy
 
 Scores are **never compared across versions of the same stage**, nor across different benches. Each decision cites the bench it was decided on: bench v2 (DR-v2) is not compared with v1, RG3 impl scores are not compared with RG4, and an inverted model (8/10 on v1, 10/10 on v2) is a documented consequence of that rule, not a contradiction. External benchmarks are directional screeners only and are never score-comparable with these stage benches.
+
+## Workflow
+
+This repository hand-rolls a strict-minimum framework — no external workflow-kit machinery. [RULES.md](RULES.md) holds the guardrails, [TODO.md](TODO.md) the per-campaign roadmap, [INPROGRESS.md](INPROGRESS.md) the single active-work slot, and [CHANGELOG.md](CHANGELOG.md) the release provenance. No commit without the owner's explicit go on the shown diff; a push needs its own one-per-push authorization. Install the executed guardrail once per checkout with `git config core.hooksPath .githooks`; `.githooks/pre-commit` runs the decoupling and chart gates and blocks a commit on failure. The private-provider interface is [docs/PRIVATE-INPUTS.md](docs/PRIVATE-INPUTS.md), and the repository is MIT-licensed ([LICENSE](LICENSE)).
+
+## History map
+
+- `docs/HISTORY/` = design-history archive (archival).
+- `docs/PROTOCOL.md` + `docs/BENCH-V3-DESIGN.md` = normative method.
+- Dated `evals/<date>/` campaign dirs + `docs/MODELS-TESTED.md` + `docs/EVALS-AGGREGATE.md` = records/results (chronological); `CHANGELOG.md` = release provenance.
 
 ## References
 

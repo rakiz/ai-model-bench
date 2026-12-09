@@ -3,8 +3,9 @@
 
 Scans the LIVE bench surface for (a) the consumer's roster/seat vocabulary —
 never allowed on a measurement page — and (b) the 22 machine/host leak
-patterns vendored from the kit's phase-A scrub. Historical archives
-(docs/HISTORY/, evals/ dated dirs and logs) are out of scope: they are frozen.
+patterns vendored from the original private source repository. Live code,
+notes and captured text under harness/, docs/ and the root are in scope;
+historical archives (docs/HISTORY/, evals/ dated dirs and logs) are frozen.
 
 Exit 0 = clean, 1 = at least one forbidden hit. Read-only.
 """
@@ -37,7 +38,7 @@ VOCAB = re.compile(
     re.IGNORECASE,
 )
 
-# Vendored from ../dev-workflow-kit/scratch/phase_a_scrub.py (LEAK_PATTERNS).
+# Vendored from the original private source repository (LEAK_PATTERNS).
 # Kept local so this bench gates itself without reaching into another repo.
 LEAK_PATTERNS = [
     ("/Users/sebastien.mendez", re.compile(r"/Users/sebastien\.mendez")),
@@ -75,10 +76,20 @@ def live_files() -> tuple[list[str], list[str]]:
     tracked = set(subprocess.check_output(["git", "-C", str(ROOT), "ls-files"],
                                           text=True).splitlines())
     all_files = ["README.md", "index.html"]
-    all_files += [p.relative_to(ROOT).as_posix() for p in sorted(ROOT.glob("harness/**/*.py"))]
-    all_files += [p.relative_to(ROOT).as_posix() for p in sorted(ROOT.glob("harness/**/*.sh"))]
-    all_files += [p.relative_to(ROOT).as_posix() for p in sorted(ROOT.glob("docs/*.md"))
-                  if "HISTORY" not in p.parts]
+    # Live code, notes and captured text: no data files from evals/.
+    for ext in ("py", "sh", "out", "log", "txt", "json"):
+        all_files += [p.relative_to(ROOT).as_posix()
+                      for p in sorted(ROOT.glob(f"harness/**/*.{ext}"))]
+    for ext in ("md", "out", "log", "txt", "json"):
+        all_files += [p.relative_to(ROOT).as_posix()
+                      for p in sorted(ROOT.glob(f"docs/*.{ext}"))
+                      if "HISTORY" not in p.parts]
+    for ext in ("md", "out", "log", "txt", "json"):
+        all_files += [p.relative_to(ROOT).as_posix()
+                      for p in sorted(ROOT.glob(f"*.{ext}"))]
+    # README.md is listed explicitly above; keep one entry per path so the
+    # allowed-exception line mapping is applied exactly once.
+    all_files = list(dict.fromkeys(all_files))
     # evals/ dated dirs and logs never appear in the globs above. This gate's
     # own source defines the banned tokens, so it cannot be its own target.
     self_rel = Path(__file__).resolve().relative_to(ROOT).as_posix()

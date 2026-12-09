@@ -1,6 +1,8 @@
 # Tested-models registry (ai-model-bench)
 
-**The single coverage index**: one place to answer "was model X tested, when, at which effort, on which bench?". Table A has one row per measured cell (model × bench + version × effort), with the date(s) and campaign pointer that produced it; it is maintained at every campaign close per `docs/PROTOCOL.md` §6 step 9. The blended scores and verdict narratives stay in `docs/EVALS-AGGREGATE.md` — this registry is the coverage index and does not replace the aggregate. A bare bench code is never sufficient: cross-bench policy (`docs/PROTOCOL.md` §2 rule 3) forbids score comparisons across versions, so the bench column pins the version actually run — O (T1), IR (T3), DR2 (T4V2 or T4V3), I2 (IV2-RG3 or IV2-RG4), D (D1). `n.t.` means not traced, never an invented run count; dates are ISO YYYY-MM-DD. Cells from retired early campaign dirs point to `docs/EVALS-AGGREGATE.md` (where their numbers were folded). Cost/task ($) is the per-cell measured cost transcribed from `grid2-scores.csv` (`cost_per_task_est`, ranges kept), `grid2-costs.tsv`, `run-ops.tsv` (`cost_usd`, labelled per run where only per-run figures exist), `costs-1017.tsv`, `costs-m31.tsv`, `CATCHUP-RESULTS.md` §4, `2026-11-19/RESULTS.md` §7.2 and `EVALS-AGGREGATE.md`; Tokens/run (k) is the mean `tok_total` / 1000 over the cell's `run-ops.tsv` rows (DNF attempts included, noise-haiku and smoke runs excluded); where those rows cover only some of a cell's runs the value is annotated `N/M runs` (partial coverage — missing runs' tokens are never inferred). Both new columns are `n.t.` where no traceable figure exists; no cost is derived from prices. DNF attempts are excluded from Run counts, but a D cell with only a DNF is listed with a DNF note (precedent: gemini-4-neon a2 DNF). Run counts and dates come from `evals/2026-11-16/grid2-scores.csv` (official per-cell record) cross-checked against `evals/2026-11-16/run-ops.tsv` (per-run titles; noise-haiku and smoke runs excluded), `evals/2026-11-20/RESULTS.md` (`rg4-run-scores.tsv`, `CATCHUP-RESULTS.md`), `evals/2026-12-04/` campaign files, and the aggregate. Section D transcribes catalog rates from `docs/EVALS-AGGREGATE.md` and `evals/complete-grid-2026-12-04.prices.json`.
+**The single coverage index**: one place to answer "was model X tested, when, at which effort, on which bench?". Table A has one row per measured cell (model × bench + version × effort), with the date(s) and campaign pointer that produced it; it is updated before campaign close (`docs/PROTOCOL.md` §6 step 9). The blended scores and verdict narratives stay in `docs/EVALS-AGGREGATE.md` — this registry is the coverage index and does not replace the aggregate. A bare bench code is never sufficient: cross-bench policy (`docs/PROTOCOL.md` §2 rule 3) forbids score comparisons across versions, so the bench column pins the version actually run — O (T1), IR (T3), DR2 (T4V2 or T4V3), I2 (IV2-RG3 or IV2-RG4), D (D1). `n.t.` means not traced, never an invented run count; dates are ISO YYYY-MM-DD. Cells from retired early campaign dirs point to `docs/EVALS-AGGREGATE.md` (where their numbers were folded). Cost/task ($) is the per-cell measured cost transcribed from `grid2-scores.csv` (`cost_per_task_est`, ranges kept), `grid2-costs.tsv`, `run-ops.tsv` (`cost_usd`, labelled per run where only per-run figures exist), `costs-1017.tsv`, `costs-m31.tsv`, `CATCHUP-RESULTS.md` §4, `2026-11-19/RESULTS.md` §7.2 and `EVALS-AGGREGATE.md`; Tokens/run (k) is the mean `tok_total` / 1000 over the cell's `run-ops.tsv` rows (DNF attempts included, noise-haiku and smoke runs excluded); where those rows cover only some of a cell's runs the value is annotated `N/M runs` (partial coverage — missing runs' tokens are never inferred). Both new columns are `n.t.` where no traceable figure exists; no cost is derived from prices. DNF attempts are excluded from Run counts, but a D cell with only a DNF is listed with a DNF note (precedent: gemini-4-neon a2 DNF). Run counts and dates come from `evals/2026-11-16/grid2-scores.csv` (official per-cell record) cross-checked against `evals/2026-11-16/run-ops.tsv` (per-run titles; noise-haiku and smoke runs excluded), `evals/2026-11-20/RESULTS.md` (`rg4-run-scores.tsv`, `CATCHUP-RESULTS.md`), `evals/2026-12-04/` campaign files, and the aggregate. Section D transcribes catalog rates from `docs/EVALS-AGGREGATE.md` and `evals/complete-grid-2026-12-04.prices.json`.
+
+Where a campaign recorded one cost per grid row, that figure is transcribed on every effort cell of that row.
 
 ## A. Measured cells (one row per model × bench × effort)
 
@@ -15,13 +17,13 @@
 | claude-fable-5 | DR2 (T4V2) | default | 1 | 2026-11-17 | evals/2026-11-16/ | ~$4 | 306.5 |  |
 | claude-fable-5 | I2 (IV2-RG3) | default | 1 | 2026-11-17 | evals/2026-11-16/ | ~$4 | 746.1 |  |
 | claude-fable-5 | IR (T3) | default | 1 | 2026-11-17 | evals/2026-11-16/ | ~$4 | 127.6 |  |
-| claude-fable-5 | O (T1) | default | 1 | 2026-11-17 | evals/2026-11-16/ | ~$4 | 130.3 | conflict: grid2 measured 2026-11-17 although COMPARATORS says only 5.2 tested |
-| claude-fable-5.2 | IR (T3) | default | 1 | 2026-11-20 | evals/2026-11-20/ | $0.497 | n.t. | screening only, n=1 cannot take a rung (2026-11-20) |
+| claude-fable-5 | O (T1) | default | 1 | 2026-11-17 | evals/2026-11-16/ | ~$4 | 130.3 | grid2 measured 2026-11-17; COMPARATORS.md:87-89 records 5.2 as screened in the 2026-11-20 catch-up campaign |
+| claude-fable-5.2 | IR (T3) | default | 1 | 2026-11-20 | evals/2026-11-20/ | $0.497 | n.t. | screening only, n=1 cannot hold a routine role (2026-11-20) |
 | claude-fable-5.2 | O (T1) | default | 1 | 2026-11-20 | evals/2026-11-20/ | $0.626 | n.t. |  |
 | claude-haiku-5.5 | D (D1) | default | 4 | 2026-11-13, 2026-11-16 | evals/2026-11-16/ | $0.02-0.03 | 422.2 | first measured 2026-10-07 on the v1 benches |
 | claude-haiku-5.5 | D (D1) | high | 2 | 2026-11-16 | evals/2026-11-16/ | $0.05 | 972.7 |  |
 | claude-haiku-5.5 | D (D1) | low | 2 | 2026-11-16 | evals/2026-11-16/ | $0.02 | 407.0 |  |
-| claude-haiku-5.5 | D (D1) | medium | 2 | 2026-11-16 | evals/2026-11-16/ | $0.02 | 609.1 | holds cheap-design (2026-11-16) |
+| claude-haiku-5.5 | D (D1) | medium | 2 | 2026-11-16 | evals/2026-11-16/ | $0.02 | 609.1 | holds the low-cost design cell (2026-11-16) |
 | claude-haiku-5.5 | D (D1) | xhigh | 1 | 2026-11-16 | evals/2026-11-16/ | $0.03-0.42 | 1946.2 |  |
 | claude-haiku-5.5 | DR2 (T4V2) | default | 2 | 2026-11-16 | evals/2026-11-16/ | $0.02-0.03 | 108.6 |  |
 | claude-haiku-5.5 | DR2 (T4V2) | high | 2 | 2026-11-16 | evals/2026-11-16/ | $0.05 | 184.7 |  |
@@ -33,7 +35,7 @@
 | claude-haiku-5.5 | I2 (IV2-RG3) | low | 2 | 2026-11-16 | evals/2026-11-16/ | $0.02 | 523.7 |  |
 | claude-haiku-5.5 | I2 (IV2-RG3) | medium | 2 | 2026-11-16 | evals/2026-11-16/ | $0.02 | 1176.7 |  |
 | claude-haiku-5.5 | I2 (IV2-RG3) | xhigh | 1 | 2026-11-17 | evals/2026-11-16/ | $0.03-0.42 | 1680.1 |  |
-| claude-haiku-5.5 | I2 (IV2-RG4) | default | 2 | 2026-11-19 | evals/2026-11-20/ | $0.02-0.03 | 757.3 | holds cheap-code; ceiling-censored (2026-11-20) |
+| claude-haiku-5.5 | I2 (IV2-RG4) | default | 2 | 2026-11-19 | evals/2026-11-20/ | $0.02-0.03 | 757.3 | holds the low-cost implementation cell; ceiling-censored (2026-11-20) |
 | claude-haiku-5.5 | I2 (IV2-RG4) | high | 2 | 2026-11-19 | evals/2026-11-20/ | $0.05 | 2546.3 |  |
 | claude-haiku-5.5 | IR (T3) | default | 2 | 2026-11-16 | evals/2026-11-16/ | $0.02-0.03 | 85.1 |  |
 | claude-haiku-5.5 | IR (T3) | high | n.t. | n.t. | evals/2026-11-16/ | $0.05 | n.t. |  |
@@ -46,18 +48,18 @@
 | claude-haiku-5.5 | O (T1) | medium | 2 | 2026-11-17 | evals/2026-11-16/ | $0.02 | 177.9 |  |
 | claude-haiku-5.5 | O (T1) | xhigh | 1 | 2026-11-17 | evals/2026-11-16/ | $0.03-0.42 | 244.0 |  |
 | claude-opus-5.5 | D (D1) | default | 1 | 2026-11-13 | evals/2026-11-16/ | $0.95-1.82 | 870.3 |  |
-| claude-opus-5.5 | DR2 (T4V2) | default | 1 | 2026-11-17 | evals/2026-11-16/ | $0.95-1.82 | 86.4 | 0/14, 2 FP - worst measured; deep rung must not review designs (2026-11-16) |
+| claude-opus-5.5 | DR2 (T4V2) | default | 1 | 2026-11-17 | evals/2026-11-16/ | $0.95-1.82 | 86.4 | 0/14, 2 FP - worst measured; the deep-configuration role must not review designs (2026-11-16) |
 | claude-opus-5.5 | I2 (IV2-RG3) | default | 2 | 2026-11-13 | evals/2026-11-16/ | $0.95-1.82 | 909.5 |  |
 | claude-opus-5.5 | I2 (IV2-RG4) | default | 2 | 2026-11-19 | evals/2026-11-20/ | $0.95-1.82 | 376.5 |  |
 | claude-opus-5.5 | IR (T3) | default | 1 | 2026-11-17 | evals/2026-11-16/ | $0.95-1.82 | 127.7 |  |
 | claude-opus-5.5 | O (T1) | default | 3 | 2026-11-17 | evals/2026-11-16/ | $0.95-1.82 | 130.6 | first measured 2026-09-29 (tier-1) |
-| claude-sonnet-5.5 | D (D1) | high | 4 | 2026-11-13, 2026-11-16, 2026-11-18 | evals/2026-11-16/ | $0.40-1.26 | 1085.9 | holds strong-design-alternative (2026-11-16) |
+| claude-sonnet-5.5 | D (D1) | high | 4 | 2026-11-13, 2026-11-16, 2026-11-18 | evals/2026-11-16/ | $0.40-1.26 | 1085.9 | holds the design-alternative cell (2026-11-16) |
 | claude-sonnet-5.5 | DR2 (T4V2) | high | 1 | 2026-11-17 | evals/2026-11-16/ | $0.40-1.26 | 221.8 |  |
 | claude-sonnet-5.5 | DR2 (T4V3) | high | 2 | 2026-11-19 | evals/2026-11-20/ | $0.335 / $0.237 (per run) | 282.7 | unofficial, 1 family (2026-11-19) |
 | claude-sonnet-5.5 | I2 (IV2-RG3) | high | 4 | 2026-11-13, 2026-11-18 | evals/2026-11-16/ | $0.40-1.26 | 457.5 |  |
 | claude-sonnet-5.5 | I2 (IV2-RG4) | high | 2 | 2026-11-20 | evals/2026-11-20/ | $0.40-1.26 | 463.9 |  |
 | claude-sonnet-5.5 | IR (T3) | high | n.t. | 2026-09-29, 2026-11-17 | evals/2026-11-16/ + docs/EVALS-AGGREGATE.md | $0.40-1.26 | 129.1 | best reviewer of its price class (2026-09-29) |
-| claude-sonnet-5.5 | IR (T3) | medium | 4 | 2026-11-18 | evals/2026-11-16/ | $0.09-0.10 | 127.9 | holds strong-review (2026-11-16) |
+| claude-sonnet-5.5 | IR (T3) | medium | 4 | 2026-11-18 | evals/2026-11-16/ | $0.09-0.10 | 127.9 | holds the review cell (2026-11-16) |
 | claude-sonnet-5.5 | O (T1) | high | 3 | 2026-11-17 | evals/2026-11-16/ | $0.40-1.26 | 136.4 | first measured 2026-09-29 (best plan) |
 | claude-sonnet-5.5 | O (T1) | medium | 2 | 2026-11-17 | evals/2026-11-16/ | $0.09-0.10 | 131.0 |  |
 | deepseek-v4p1-flash | D (D1) | default | 1 | 2026-11-16 | evals/2026-11-16/ | $0.03 | 637.5 |  |
@@ -66,7 +68,7 @@
 | deepseek-v4p1-flash | I2 (IV2-RG4) | default | 2 | 2026-11-20 | evals/2026-11-20/ | $0.03 | 1481.5 |  |
 | deepseek-v4p1-flash | IR (T3) | default | 2 | 2026-11-16 | evals/2026-11-16/ | $0.03 | 135.5 |  |
 | deepseek-v4p1-flash | O (T1) | default | 2 | 2026-11-16 | evals/2026-11-16/ | $0.03 | 121.8 | provider build retired 2026-12-04 (replacement sweep) |
-| deepseek-v4p1-flash-1017 | D (D1) | high | 2 | 2026-11-16 | evals/2026-11-16/ | $0.12 | 6914.7 | holds strong-design (2026-11-16) |
+| deepseek-v4p1-flash-1017 | D (D1) | high | 2 | 2026-11-16 | evals/2026-11-16/ | $0.12 | 6914.7 | holds the high-effort design cell (2026-11-16) |
 | deepseek-v4p1-flash-1017 | D (D1) | low | 2 | 2026-11-16 | evals/2026-11-16/ | $0.07 | 779.9 |  |
 | deepseek-v4p1-flash-1017 | D (D1) | max | 1 | 2026-11-25 | evals/2026-11-25/ | $0.05 | 10790.6 |  |
 | deepseek-v4p1-flash-1017 | D (D1) | medium | 2 | 2026-11-16 | evals/2026-11-16/ | $0.10 | 1673.1 |  |
@@ -80,7 +82,7 @@
 | deepseek-v4p1-flash-1017 | I2 (IV2-RG4) | low | 2 | 2026-11-20 | evals/2026-11-20/ | $0.07 | 1309.0 |  |
 | deepseek-v4p1-flash-1017 | I2 (IV2-RG4) | max | 1 | 2026-11-25 | evals/2026-11-25/ | $0.05 | 1612.5 |  |
 | deepseek-v4p1-flash-1017 | I2 (IV2-RG4) | medium | 2 | 2026-11-20 | evals/2026-11-20/ | $0.10 | 1995.7 |  |
-| deepseek-v4p1-flash-1017 | IR (T3) | high | 2 | 2026-11-16 | evals/2026-11-16/ | $0.12 | 173.1 | holds strong-review-alternative (2026-11-16) |
+| deepseek-v4p1-flash-1017 | IR (T3) | high | 2 | 2026-11-16 | evals/2026-11-16/ | $0.12 | 173.1 | holds the review-alternative cell (2026-11-16) |
 | deepseek-v4p1-flash-1017 | IR (T3) | low | 2 | 2026-11-16 | evals/2026-11-16/ | $0.07 | 222.5 |  |
 | deepseek-v4p1-flash-1017 | IR (T3) | max | 1 | 2026-11-25 | evals/2026-11-25/ | $0.05 | 320.3 |  |
 | deepseek-v4p1-flash-1017 | IR (T3) | medium | 2 | 2026-11-16 | evals/2026-11-16/ | $0.10 | 224.1 |  |
@@ -93,9 +95,9 @@
 | ember-1 | DR2 (T4V2) | default | n.t. | 2026-12-04 | evals/2026-12-04/ | $0.26 | n.t. | CSV:74 row-level label says high; campaign run dirs say default |
 | ember-1 | IR (T3) | high | n.t. | 2026-12-04 | evals/2026-12-04/ | $0.26 | n.t. | worst IR of the day (2026-12-04); first screened 2026-10-07 |
 | ember-1 | IR (T3) | max | n.t. | 2026-12-04 | evals/2026-12-04/ | $0.31 | n.t. |  |
-| ember-1 | IR (T3) | n.t. | n.t. | 2026-10-07 | docs/EVALS-AGGREGATE.md | n.t. | n.t. | 3/3; no rung at price |
+| ember-1 | IR (T3) | n.t. | n.t. | 2026-10-07 | docs/EVALS-AGGREGATE.md | n.t. | n.t. | 3/3; no role at price |
 | ember-1 | O (T1) | default | n.t. | 2026-12-04 | evals/2026-12-04/ | $0.26 | n.t. | CSV:74 row-level label says high; campaign run dirs say default |
-| ember-1 | O (T1) | n.t. | n.t. | 2026-10-07 | docs/EVALS-AGGREGATE.md | n.t. | n.t. | first screen; no rung |
+| ember-1 | O (T1) | n.t. | n.t. | 2026-10-07 | docs/EVALS-AGGREGATE.md | n.t. | n.t. | first screen; no role |
 | fw-deepseek-v4-pro | IR (T3) | high | n.t. | 2026-09-30 | docs/EVALS-AGGREGATE.md | n.t. | n.t. | 2/3, family blind spot |
 | fw-deepseek-v4-pro | O (T1) | high | n.t. | 2026-09-30 | docs/EVALS-AGGREGATE.md | n.t. | n.t. | tier-1 baseline caught; gateway id retired 2026-11-16 |
 | gemini-3.8-flash | D (D1) | medium | 2 | 2026-11-17 | evals/2026-11-16/ | $0.04-0.09 | 602.8 |  |
@@ -118,7 +120,7 @@
 | gemini-4-argon | O (T1) | high | 1 | 2026-11-17 | evals/2026-11-16/ | $0.13-0.96 | 92.4 |  |
 | gemini-4-argon | O (T1) | low | n.t. | n.t. | evals/2026-11-16/ | $0.09-0.12 | n.t. |  |
 | gemini-4-argon | O (T1) | medium | n.t. | n.t. | evals/2026-11-16/ | $0.08-0.09 | n.t. |  |
-| gemini-4-carbon | D (D1) | high | 1 | 2026-11-17 | evals/2026-11-16/ | $0.15-0.23 | 812.8 | first measured 2026-11-10 (best v2 10/14, no rung at price) |
+| gemini-4-carbon | D (D1) | high | 1 | 2026-11-17 | evals/2026-11-16/ | $0.15-0.23 | 812.8 | first measured 2026-11-10 (best v2 10/14, no role at price) |
 | gemini-4-carbon | DR2 (T4V2) | high | 1 | 2026-11-23 | evals/2026-11-23/ | $0.15-0.23 | n.t. |  |
 | gemini-4-carbon | DR2 (T4V2) | low | n.t. | n.t. | evals/2026-11-16/ | $0.10-0.13 | n.t. |  |
 | gemini-4-carbon | I2 (IV2-RG4) | high | 2 | 2026-11-20, 2026-11-23 | evals/2026-11-23/ | $0.15-0.23 | 1858.6 |  |
@@ -144,7 +146,7 @@
 | gemini-4-hydrogen | O (T1) | default | n.t. | 2026-12-04 | evals/2026-12-04/ | $0.31 | n.t. | O 6/6 (grid2-scores.csv:78; EVALS-AGGREGATE.md §2026-12-04); complete-grid O arm (log 027) |
 | gemini-4-hydrogen | O (T1) | high | 2 | 2026-11-16, 2026-11-17 | evals/2026-11-16/ | $0.08-0.65 | 92.8 |  |
 | gemini-4-hydrogen | O (T1) | medium | 1 | 2026-11-17 | evals/2026-11-16/ | $0.09-0.29 | 91.5 |  |
-| gemini-4-neon | DR2 (T4V2) | default | 1 | 2026-11-20 | evals/2026-11-20/ | $0.116 (a1; DNF a2 $0.057 excluded) | n.t. | no rung; a2 DNF (2026-11-20) |
+| gemini-4-neon | DR2 (T4V2) | default | 1 | 2026-11-20 | evals/2026-11-20/ | $0.116 (a1; DNF a2 $0.057 excluded) | n.t. | no role; a2 DNF (2026-11-20) |
 | gemini-4-neon | IR (T3) | default | 2 | 2026-11-20 | evals/2026-11-20/ | $0.128 (0.131; 0.125) | n.t. |  |
 | gemini-4-neon | O (T1) | default | 2 | 2026-11-20 | evals/2026-11-20/ | $0.158 (0.186; 0.130) | n.t. |  |
 | glm-5p3 (non-flash) | IR (T3) | high | n.t. | 2026-10-14 | docs/EVALS-AGGREGATE.md | n.t. | n.t. | claimed-only T2; no role |
@@ -213,19 +215,19 @@
 | gpt-6.1-terra | O (T1) | xhigh | 2 | 2026-11-17 | evals/2026-11-16/ | $0.05 | 98.6 |  |
 | gpt-6.2-astra | D (D1) | default | 1 | 2026-11-20 | evals/2026-11-20/ | $0.501 | n.t. |  |
 | gpt-6.2-astra | DR2 (T4V2) | default | 1 | 2026-11-20 | evals/2026-11-20/ | $0.382 | n.t. |  |
-| gpt-6.2-astra | I2 (IV2-RG4) | default | 1 | 2026-11-20 | evals/2026-11-20/ | $0.313 | n.t. | no rung; deep re-entry not reopened (2026-11-20, n=1) |
+| gpt-6.2-astra | I2 (IV2-RG4) | default | 1 | 2026-11-20 | evals/2026-11-20/ | $0.313 | n.t. | no role; deep re-entry not reopened (2026-11-20, n=1) |
 | gpt-6.2-astra | IR (T3) | default | 1 | 2026-11-20 | evals/2026-11-20/ | $0.318 | n.t. |  |
 | gpt-6.2-astra | O (T1) | default | 1 | 2026-11-20 | evals/2026-11-20/ | $0.307 | n.t. |  |
 | gpt-6.2-sol | D (D1) | high | 2 | 2026-11-18 | evals/2026-11-16/ | $0.10-0.60 | 218.6 |  |
 | gpt-6.2-sol | DR2 (T4V2) | high | 2 | 2026-11-18 | evals/2026-11-16/ | $0.10-0.60 | 213.4 |  |
-| gpt-6.2-sol | I2 (IV2-RG3) | high | 2 | 2026-11-18 | evals/2026-11-16/ | $0.10-0.60 | 560.9 | takes no rung; strong-code needs I2 >= 9 (2026-11-16, 2026-11-17) |
+| gpt-6.2-sol | I2 (IV2-RG3) | high | 2 | 2026-11-18 | evals/2026-11-16/ | $0.10-0.60 | 560.9 | takes no role; the high-effort implementation cell needs I2 >= 9 (2026-11-16, 2026-11-17) |
 | gpt-6.2-sol | IR (T3) | high | 2 | 2026-11-18 | evals/2026-11-16/ | $0.10-0.60 | 149.4 |  |
 | gpt-6.2-sol | O (T1) | high | 2 | 2026-11-18 | evals/2026-11-16/ | $0.10-0.60 | 110.8 |  |
 | grok-4-20-reasoning | IR (T3) | n.t. | n.t. | 2026-09-30 | docs/EVALS-AGGREGATE.md | n.t. | n.t. | wrong T3 mechanism (gw) |
 | grok-4-20-reasoning | O (T1) | n.t. | n.t. | 2026-09-30 | docs/EVALS-AGGREGATE.md | n.t. | n.t. | hallucinated repo structure (gw) |
 | grok-4.7 | D (D1) | default | 1 | 2026-11-23 | evals/2026-11-23/ | $0.15-0.33 | 255.7 |  |
 | grok-4.7 | D (D1) | high | n.t. | 2026-12-04 | evals/2026-12-04/ | $0.08 | n.t. | D high 7.25 (newmodels-depth D a1, 2026-12-04); provider outage killed first O/DR2 attempts |
-| grok-4.7 | DR2 (T4V2) | default | 4 | 2026-11-20, 2026-11-23, 2026-12-05 | evals/catchup-grok-2026-11-20.json + evals/grok-confirm-2026-11-23.json + evals/retry-nemotron-grok-2026-12-05.json | $0.15-0.33 / $0.21 | 152.7 (3/4 runs) | alternative2 rung vacated (2026-11-23); 4 valid runs (2 × 2026-11-20 + 1 × 2026-11-23 + 1 × 2026-12-05); two 2026-12-04 attempts DNF (provider outage, no report) |
+| grok-4.7 | DR2 (T4V2) | default | 4 | 2026-11-20, 2026-11-23, 2026-12-05 | evals/catchup-grok-2026-11-20.json + evals/grok-confirm-2026-11-23.json + evals/retry-nemotron-grok-2026-12-05.json | $0.15-0.33 / $0.21 | 152.7 (3/4 runs) | alternative2 slot vacated (2026-11-23); 4 valid runs (2 × 2026-11-20 + 1 × 2026-11-23 + 1 × 2026-12-05); two 2026-12-04 attempts DNF (provider outage, no report) |
 | grok-4.7 | I2 (IV2-RG4) | default | 1 | 2026-11-23 | evals/grok-confirm-2026-11-23.json | $0.15-0.33 | 418.0 |  |
 | grok-4.7 | IR (T3) | default | 3 traced; rest n.t. | 2026-11-20, 2026-11-23, 2026-12-05 | evals/catchup-grok-2026-11-20.json + evals/grok-confirm-2026-11-23.json + evals/retry-nemotron-grok-2026-12-05.json | $0.15-0.33 / $0.21 | 135.6 | re-measured 2026-12-05 (4.75); 2026-11-20 and 2026-11-23 cells also on record; 3 traced default runs (2 × 2026-11-20 + 1 × 2026-11-23); 2026-12-05 is a panel re-fold, no new run traced |
 | grok-4.7 | IR (T3) | high | n.t. | 2026-12-04 | evals/2026-12-04/ | $0.08 | n.t. | IR 3/3 at high too (CSV:80; depth log 012, dir IR-grok-4.7-high-a1); provider outage killed first O/DR2 attempts |
@@ -285,13 +287,13 @@
 | minimax-m3p1-flash | D (D1) | high | 1 | 2026-11-17 | evals/2026-11-16/ | $0.05 | 1437.5 |  |
 | minimax-m3p1-flash | D (D1) | low | 2 | 2026-11-16 | evals/2026-11-16/ | $0.03 | 860.1 |  |
 | minimax-m3p1-flash | D (D1) | max | 1 | 2026-11-25 | evals/2026-11-25/ | $0.149 | 4345.1 | CSV:56 note "D arm $0.149" — arm-level figure wins |
-| minimax-m3p1-flash | D (D1) | medium | 2 | 2026-11-13, 2026-11-16 | evals/2026-11-16/ | $0.04 | 945.0 | first measured 2026-10-23 (cheap-design-review) |
+| minimax-m3p1-flash | D (D1) | medium | 2 | 2026-11-13, 2026-11-16 | evals/2026-11-16/ | $0.04 | 945.0 | first measured 2026-10-23 (low-cost design-review cell) |
 | minimax-m3p1-flash | D (D1) | xhigh | 2 | 2026-11-17 | evals/2026-11-16/ | $0.03 | 6384.7 |  |
 | minimax-m3p1-flash | DR2 (T4V2) | high | 2 | 2026-11-16 | evals/2026-11-16/ | $0.05 | 179.3 |  |
 | minimax-m3p1-flash | DR2 (T4V2) | low | 2 | 2026-11-16 | evals/2026-11-16/ | $0.03 | 120.1 |  |
 | minimax-m3p1-flash | DR2 (T4V2) | max | 1 | 2026-11-25 | evals/2026-11-25/ | $0.047 | 536.1 |  |
 | minimax-m3p1-flash | DR2 (T4V2) | medium | 2 | 2026-11-16 | evals/2026-11-16/ | $0.04 | 137.0 |  |
-| minimax-m3p1-flash | DR2 (T4V2) | xhigh | 2 | 2026-11-16 | evals/2026-11-16/ | $0.03 | 213.8 | holds strong-design-review (2026-11-16) |
+| minimax-m3p1-flash | DR2 (T4V2) | xhigh | 2 | 2026-11-16 | evals/2026-11-16/ | $0.03 | 213.8 | holds the design-review cell (2026-11-16) |
 | minimax-m3p1-flash | DR2 (T4V3) | xhigh | 2 | 2026-11-19 | evals/2026-11-20/ | $0.043 / $0.038 (per run) | 888.1 | official 13.5 on v3 = 2 runs (r43=13, r43b=14) / 4 panel scores; never compared with T4V2 (2026-11-19) |
 | minimax-m3p1-flash | I2 (IV2-RG3) | high | 2 | 2026-11-16 | evals/2026-11-16/ | $0.05 | 2847.5 |  |
 | minimax-m3p1-flash | I2 (IV2-RG3) | low | 2 | 2026-11-16 | evals/2026-11-16/ | $0.03 | 2729.8 |  |
@@ -300,24 +302,24 @@
 | minimax-m3p1-flash | I2 (IV2-RG4) | low | 2 | 2026-11-20 | evals/2026-11-20/ | $0.03 | 2997.6 |  |
 | minimax-m3p1-flash | I2 (IV2-RG4) | max | 1 | 2026-11-25 | evals/2026-11-25/ | $0.047 | 231.1 |  |
 | minimax-m3p1-flash | I2 (IV2-RG4) | medium | 2 | 2026-11-20 | evals/2026-11-20/ | $0.04 | 1939.4 |  |
-| minimax-m3p1-flash | I2 (IV2-RG4) | xhigh | 2 | 2026-11-19 | evals/2026-11-20/ | $0.03 | 2129.0 | holds strong-code; gate-1 saturated (2026-11-20) |
+| minimax-m3p1-flash | I2 (IV2-RG4) | xhigh | 2 | 2026-11-19 | evals/2026-11-20/ | $0.03 | 2129.0 | holds the high-effort implementation cell; gate-1 saturated (2026-11-20) |
 | minimax-m3p1-flash | IR (T3) | high | 2 | 2026-11-16 | evals/2026-11-16/ | $0.05 | 246.9 |  |
 | minimax-m3p1-flash | IR (T3) | low | 2 | 2026-11-16 | evals/2026-11-16/ | $0.03 | 132.7 |  |
 | minimax-m3p1-flash | IR (T3) | max | 1 | 2026-11-25 | evals/2026-11-25/ | $0.047 | 274.0 |  |
 | minimax-m3p1-flash | IR (T3) | medium | 2 | 2026-11-16 | evals/2026-11-16/ | $0.04 | 256.1 |  |
-| minimax-m3p1-flash | IR (T3) | xhigh | 2 | 2026-11-16 | evals/2026-11-16/ | $0.03 | 278.3 | holds cheap-review (2026-11-16) |
+| minimax-m3p1-flash | IR (T3) | xhigh | 2 | 2026-11-16 | evals/2026-11-16/ | $0.03 | 278.3 | holds the low-cost review cell (2026-11-16) |
 | minimax-m3p1-flash | O (T1) | high | 4 | 2026-11-16, 2026-11-17 | evals/2026-11-16/ | $0.05 | 181.7 |  |
 | minimax-m3p1-flash | O (T1) | low | 4 | 2026-11-16, 2026-11-17 | evals/2026-11-16/ | $0.03 | 104.7 |  |
 | minimax-m3p1-flash | O (T1) | max | 1 | 2026-11-25 | evals/2026-11-25/ | $0.047 | 245.3 |  |
 | minimax-m3p1-flash | O (T1) | medium | 4 | 2026-11-16, 2026-11-17 | evals/2026-11-16/ | $0.04 | 151.1 |  |
 | minimax-m3p1-flash | O (T1) | xhigh | 4 | 2026-11-16, 2026-11-17 | evals/2026-11-16/ | $0.03 | 205.0 |  |
 | muse-spark | IR (T3) | high | n.t. | 2026-10-16 | docs/EVALS-AGGREGATE.md | $0.1199 | n.t. | 3/3, 0 FP |
-| muse-spark | IR (T3) | low | n.t. | 2026-10-16 | docs/EVALS-AGGREGATE.md | $0.1060 | n.t. | 3/3, 0 FP; no rung |
+| muse-spark | IR (T3) | low | n.t. | 2026-10-16 | docs/EVALS-AGGREGATE.md | $0.1060 | n.t. | 3/3, 0 FP; no role |
 | muse-spark | IR (T3) | medium | n.t. | 2026-10-16 | docs/EVALS-AGGREGATE.md | $0.1240 | n.t. | 3/3, 0 FP |
 | muse-spark | IR (T3) | xhigh | n.t. | 2026-10-16 | docs/EVALS-AGGREGATE.md | $0.0900 | n.t. | 3/3, 0 FP |
-| muse-spark | O (T1) | high | n.t. | 2026-10-16 | docs/EVALS-AGGREGATE.md | $0.1739 | n.t. | no rung |
-| muse-spark | O (T1) | low | n.t. | 2026-10-16 | docs/EVALS-AGGREGATE.md | $0.0887 | n.t. | no rung; distinct id from muse-spark-open |
-| muse-spark | O (T1) | medium | n.t. | 2026-10-16 | docs/EVALS-AGGREGATE.md | $0.0662 | n.t. | no rung |
+| muse-spark | O (T1) | high | n.t. | 2026-10-16 | docs/EVALS-AGGREGATE.md | $0.1739 | n.t. | no role |
+| muse-spark | O (T1) | low | n.t. | 2026-10-16 | docs/EVALS-AGGREGATE.md | $0.0887 | n.t. | no role; distinct id from muse-spark-open |
+| muse-spark | O (T1) | medium | n.t. | 2026-10-16 | docs/EVALS-AGGREGATE.md | $0.0662 | n.t. | no role |
 | muse-spark | O (T1) | xhigh | n.t. | 2026-10-16 | docs/EVALS-AGGREGATE.md | $0.1038 | n.t. | invents a green baseline |
 | muse-spark-open | D (D1) | high | n.t. | 2026-12-04 | evals/2026-12-04/ | n.t. | n.t. |  |
 | muse-spark-open | D (D1) | max | n.t. | 2026-12-04 | evals/2026-12-04/ | $0.25 | n.t. |  |
@@ -370,11 +372,11 @@
 
 **Line of sight: 43 distinct models, 361 measured-cell rows; Cost/task filled 334, n.t. 27; Tokens/run filled 202, n.t. 159.**
 
-Version and source reconciliation: all 2026-12-04 DR2 cells are T4V2 — the campaign JSONs (`evals/complete-grid-2026-12-04.json`, `newmodels-*.json`) launch task `T4V2` and `evals/2026-12-04/SCORER-SPEC.md` pins the public `evals/RUBRIC-T4V2.md`; the CSV's `DR-v3` column duplicates those values on those rows and is not a separate version there. The only genuine T4V3 cells are minimax-m3p1-flash `xhigh` (13.5 official) and claude-sonnet-5.5 `high` (13.5, unofficial, one family), both 2026-11-19 (`evals/2026-11-19/RESULTS.md` §7.2). I2 cells are IV2-RG3 through 2026-11-18 and IV2-RG4 from 2026-11-19 onward, including the full 2026-12-04 sweep, now complete in Table A for gemini-4-hydrogen too (O/DR2 default from `complete-grid-2026-12-04.json` logs 027–028; I2-RG4 default and D/IR high from `newmodels-depth-2026-12-04.json` logs 007–009; `grid2-scores.csv:78`). Where sources disagree the per-cell record wins: `gpt-6-astra` (2026-11-17) and `claude-fable-5` (2026-11-17) are in Table A despite the aggregate's price-rejection and COMPARATORS's "only 5.2 tested" claims; grid2's short name `kimi` resolves to `kimi-k3p1-pro` (`evals/2026-11-16/grid2-costs.tsv`), and grid2's `muse` is `muse-spark-open` (2026-11-17 run titles), a different id from `muse-spark` (2026-10-16). Re-measurements of one cell (grok-4.7 IR/DR2/O on 2026-11-20, 2026-11-23 and 2026-12-05) share a row with all dates listed.
+Version and source reconciliation: all 2026-12-04 DR2 cells are T4V2 — the campaign JSONs (`evals/complete-grid-2026-12-04.json`, `newmodels-*.json`) launch task `T4V2` and `evals/2026-12-04/SCORER-SPEC.md` pins the public `docs/RUBRIC-T4V2.md`; the CSV's `DR-v3` column duplicates those values on those rows and is not a separate version there. The only genuine T4V3 cells are minimax-m3p1-flash `xhigh` (13.5 official) and claude-sonnet-5.5 `high` (13.5, unofficial, one family), both 2026-11-19 (`evals/2026-11-19/RESULTS.md` §7.2). I2 cells are IV2-RG3 through 2026-11-18 and IV2-RG4 from 2026-11-19 onward, including the full 2026-12-04 sweep, now complete in Table A for gemini-4-hydrogen too (O/DR2 default from `complete-grid-2026-12-04.json` logs 027–028; I2-RG4 default and D/IR high from `newmodels-depth-2026-12-04.json` logs 007–009; `grid2-scores.csv:78`). Where sources disagree the per-cell record wins: `gpt-6-astra` (2026-11-17) and `claude-fable-5` (2026-11-17) are in Table A despite the aggregate's price-rejection; `docs/COMPARATORS.md` §2026-11-20 records fable-5.2 as screened in the 2026-11-20 catch-up campaign (n=1, O/IR only); grid2's short name `kimi` resolves to `kimi-k3p1-pro` (`evals/2026-11-16/grid2-costs.tsv`), and grid2's `muse` is `muse-spark-open` (2026-11-17 run titles), a different id from `muse-spark` (2026-10-16). Re-measurements of one cell (grok-4.7 IR/DR2/O on 2026-11-20, 2026-11-23 and 2026-12-05) share a row with all dates listed.
 
 ### Diagnostic runs (not decision-bench cells)
 
-- `evals/2026-11-21/AB-RESULTS.md` and `evals/2026-11-21/HOLDOUT-RESULTS.md`: the five-task workflow A/B (arms A/B/C; verdict TIE, no roster change) and holdout probes; scored on their own task rubrics, never on O/IR/DR2/I2/D. They are not in Table A, and the 2026-11-21 `grok-4.6` note comes from `evals/2026-11-21/ab/DEVIATIONS.md`.
+- `evals/2026-11-21/AB-RESULTS.md` and `evals/2026-11-21/HOLDOUT-RESULTS.md`: the five-task workflow A/B (arms A/B/C; verdict TIE, no selection change) and holdout probes; scored on their own task rubrics, never on O/IR/DR2/I2/D. They are not in Table A, and the 2026-11-21 `grok-4.6` note comes from `evals/2026-11-21/ab/DEVIATIONS.md`.
 - `noise-haiku-2026-11-20` (four identical haiku-default runs per bench; `evals/2026-11-20/noise-mde.tsv`): an MDE meter, not model coverage — excluded from Table A's run counts and dates.
 - `evals/2026-11-19/RESULTS.md` §7 phase-3 RG4/T4V3 runs were unscored on the day; their phase-4 scores are the 2026-11-19/2026-11-20 rows above.
 - 2026-12-04 nemotron lightning/ultra: provider down, three attempts, no scored cell (recorded in `docs/EVALS-AGGREGATE.md` §2026-12-04).
@@ -392,20 +394,20 @@ The catalog pull happens at campaign start (README "Pricing" rule); its result i
 
 | Model (family, all provider ids) | First seen | Decision | Reason | Date |
 |---|---|---|---|---|
-| gpt-5.6-luna (github-copilot, ai-gateway-openai) | 2026-11-30 (excluded session) | not evaluated — no rung contention documented yet | no decision-bench cell; appears only as an excluded session in `evals/context-profile.tsv` (snapshot 2026-11-30) | 2026-12-08 |
-| gpt-5.6-sol (github-copilot, ai-gateway-openai) | 2026-11-30 (excluded session) | not evaluated — no rung contention documented yet | no decision-bench cell; appears only as an excluded session in `evals/context-profile.tsv` (snapshot 2026-11-30) | 2026-12-08 |
+| gpt-5.6-luna (github-copilot, ai-gateway-openai) | 2026-11-30 (excluded session) | not evaluated — no role contention documented yet | no decision-bench cell; appears only as an excluded session in `evals/context-profile.tsv` (snapshot 2026-11-30) | 2026-12-08 |
+| gpt-5.6-sol (github-copilot, ai-gateway-openai) | 2026-11-30 (excluded session) | not evaluated — no role contention documented yet | no decision-bench cell; appears only as an excluded session in `evals/context-profile.tsv` (snapshot 2026-11-30) | 2026-12-08 |
 | gpt-5.2, gpt-5.3-codex (ai-gateway-openai + github-copilot), gpt-5.4, gpt-5.4-mini, gpt-5.4-nano, gpt-5.5, gpt-5-codex (ai-gateway-openai) | 2026-12-08 | not evaluated — superseded generation | older OpenAI line, superseded by the tested gpt-6.x line (`docs/EVALS-AGGREGATE.md`) | 2026-12-08 |
 | claude-fable-5.1 (github-copilot, ai-gateway-anthropic) | 2026-09-29 (aggregate keep-out) | not evaluated — older sibling of tested fable-5.2 | "too expensive", never measured (`docs/COMPARATORS.md` 2026-11-25); Table A's `claude-fable-5` is the distinct 2026-11-17 grid2 id | 2026-12-08 |
-| claude-opus-4.5, claude-opus-4.6, claude-opus-4.7, claude-opus-4.8, claude-sonnet-4.6, claude-haiku-4.5 (ai-gateway-anthropic + github-copilot) | 2026-12-08 | not evaluated — superseded generation | older Claude generation; tested 5.5 line holds the rungs | 2026-12-08 |
+| claude-opus-4.5, claude-opus-4.6, claude-opus-4.7, claude-opus-4.8, claude-sonnet-4.6, claude-haiku-4.5 (ai-gateway-anthropic + github-copilot) | 2026-12-08 | not evaluated — superseded generation | older Claude generation; tested 5.5 line holds the measured cells | 2026-12-08 |
 | claude-opus-5 (ai-gateway-anthropic) | 2026-12-08 | not evaluated — no decision recorded yet | catalog-only listing; session use but no bench cell | 2026-12-08 |
 | claude-sonnet-5 (ai-gateway-anthropic, github-copilot) | 2026-12-08 | not evaluated — no decision recorded yet | catalog-only listing; 5.5 is the tested id | 2026-12-08 |
-| grok-4.6 (github-copilot) | 2026-11-21 | not evaluated — catalog fallback only | documented as absent fallback in `evals/2026-11-21/ab/DEVIATIONS.md`; grok-4.7 is the tested id | 2026-12-08 |
+| grok-4.6 (github-copilot) | 2026-11-21 | not evaluated — catalog backup only | grok-4.7 absent from the catalog (evals/2026-11-21/ab/DEVIATIONS.md:4); grok-4.6 kept as untested backup | 2026-12-08 |
 | kimi-k2.7-code (ai-gateway-misc; fw-kimi-k2.7-code in `evals/context-profile.tsv`) | 2026-11-30 (excluded session) | not evaluated — older generation, never contended | excluded session only; kimi-k3 / kimi-k3p1-pro are the tested families | 2026-12-08 |
 | cohere-command-a (ai-gateway-misc) | 2026-12-08 | not evaluated — no decision recorded yet | catalog-only listing | 2026-12-08 |
 | mai-code-1.1-flash (github-copilot) | 2026-11-30 (excluded session) | not evaluated — older generation, never contended | excluded session only; mai-code-2 and -flash were screened 2026-11-22 | 2026-12-08 |
 | deepseek-v4-flash, deepseek-v4-flash-0731 (ai-gateway-misc) | 2026-12-08 | not evaluated — no decision recorded yet | catalog-only; distinct from the v4.1 flash line in Table A | 2026-12-08 |
 | fw-deepseek-v4.1-flash (ai-gateway-misc alias, non-1017) | 2026-12-04 | retired (2026-12-04) | provider cut; the 2026-12-04 replacement sweep superseded it (`evals/2026-12-04/`, `docs/EVALS-AGGREGATE.md` §2026-12-04). Its earlier measured cells remain in Table A | 2026-12-04 |
-| glm-5p3 / fw-glm-5.3 non-flash (fireworks + ai-gateway-misc) | 2026-10-14 (measured) | not evaluated — dominated (measured 2026-10-14, no rung) | ~10× flash cost, outscored by glm-5p3-flash; measured cells stay in Table A | 2026-12-08 |
+| glm-5p3 / fw-glm-5.3 non-flash (fireworks + ai-gateway-misc) | 2026-10-14 (measured) | not evaluated — dominated (measured 2026-10-14, no role) | ~10× flash cost, outscored by glm-5p3-flash; measured cells stay in Table A | 2026-12-08 |
 
 `-priority`, routers, `*-flex`, `*-spot`, `*-ultrafast` and `*-fast` serving variants are excluded from this table and from the catalog gap check — they are routing aliases of the families above, not distinct models. Every other 2026-12-08 catalog family (140 entries, 74 base names before the alias de-duplication above — the 74 figure is recorded from a live pull — not reproducible from the repo, no in-tree derivation) is either in Table A or in this table.
 

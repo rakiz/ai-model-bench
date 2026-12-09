@@ -2,7 +2,7 @@
 
 > This file is the single source of truth for the eval machinery. Every new
 > session MUST read it before touching `index.html`, the runners, or
-> launching runs. Last amended: 2026-11-21 (collapse exemption, §5(e); Étape 5 noise fold, §5(e)/§5(b); findings-vs-FP chain step, §3/§6).
+> launching runs. Last amended: 2026-12-09 (§6 step 9 added: tested-models registry maintained before campaign close; prior amendments: collapse exemption, §5(e); Étape 5 noise fold, §5(e)/§5(b); findings-vs-FP chain step, §3/§6).
 
 ## 1. The five decision benches
 
@@ -272,7 +272,8 @@ Run the steps in order. A step that fails stops the campaign; do not skip ahead.
    refresh the catalog-pull table (the pull itself happens at campaign
    start, README "Pricing"), and record every catalog model deliberately
    not evaluated with a reason and a date. This list is a floor, not a
-   ceiling — the registry must be complete before the campaign is closed.
+   ceiling — the registry is updated before campaign close and
+   `harness/check-registry.py` must pass.
 10. **Close the campaign when superseded** (manual, no tool yet): append a closing
    line to the status file and keep the campaign file as the record.
 11. **No commit or push without the owner's explicit go on the shown diff.**

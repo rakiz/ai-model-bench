@@ -81,7 +81,7 @@ SLUG_TO_CSV = {
     "gpt-6-astra": "astra",
 }
 
-# Owner-validated per-run scores for the glm O confirmation runs (2026-11-17):
+# Validated per-run scores for the glm O confirmation runs (2026-11-17):
 # g31 = 5/8, g32 = 6/8; together with the 10-16 re-scored run (7) they give the
 # frozen cell mean (7+5+6)/3 = 6 in grid2-scores.csv. The notes column carries
 # the rubric breakdown / FLAG for each run.

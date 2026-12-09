@@ -4,8 +4,11 @@
 Scans the LIVE bench surface for (a) the consumer's roster/seat vocabulary —
 never allowed on a measurement page — and (b) the 22 machine/host leak
 patterns vendored from the original private source repository. Live code,
-notes and captured text under harness/, docs/ and the root are in scope;
-historical archives (docs/HISTORY/, evals/ dated dirs and logs) are frozen.
+notes and captured text under harness/, tracked fixtures/, docs/ and the root,
+plus .githooks/pre-commit, LICENSE and .gitignore, are in scope; historical
+archives (docs/HISTORY/, evals/ dated dirs and logs) are frozen. LICENSE's
+copyright line is the one deliberate identity exception (the kit's R9
+carve-out style); it is the owner's authorship claim, not a machine leak.
 
 Exit 0 = clean, 1 = at least one forbidden hit. Read-only.
 """
@@ -31,7 +34,8 @@ RUNG_TOKENS = (
     "deep-design-review",
 )
 VOCAB_TOKENS = RUNG_TOKENS + ("roster", "seat", "rung", "decided-on",
-                              "dev-workflow-kit", "fallback")
+                              "dev-workflow-kit", "fallback",
+                              "vacated", "owner-validated")
 VOCAB = re.compile(
     r"\b(?:" + "|".join(re.escape(t) for t in sorted(VOCAB_TOKENS, key=len, reverse=True))
     + r")s?\b|\bverdict\s*:|`deep`|`explore`|\bdeep\s+arm\b",
@@ -77,7 +81,7 @@ def live_files() -> tuple[list[str], list[str]]:
                                           text=True).splitlines())
     all_files = ["README.md", "index.html"]
     # Live code, notes and captured text: no data files from evals/.
-    for ext in ("py", "sh", "out", "log", "txt", "json"):
+    for ext in ("py", "sh", "out", "log", "txt", "json", "md", "tmpl"):
         all_files += [p.relative_to(ROOT).as_posix()
                       for p in sorted(ROOT.glob(f"harness/**/*.{ext}"))]
     for ext in ("md", "out", "log", "txt", "json"):
@@ -87,6 +91,12 @@ def live_files() -> tuple[list[str], list[str]]:
     for ext in ("md", "out", "log", "txt", "json"):
         all_files += [p.relative_to(ROOT).as_posix()
                       for p in sorted(ROOT.glob(f"*.{ext}"))]
+    # Held-out fixtures are tracked evidence: every tracked file under fixtures/
+    # is live text for this gate (including source, CSVs and briefs).
+    all_files += [p for p in tracked if p.startswith("fixtures/")]
+    # Repository config and the commit hook are live files, not data; LICENSE's
+    # copyright line is the deliberate identity carve-out (module docstring).
+    all_files += [".githooks/pre-commit", "LICENSE", ".gitignore"]
     # README.md is listed explicitly above; keep one entry per path so the
     # allowed-exception line mapping is applied exactly once.
     all_files = list(dict.fromkeys(all_files))

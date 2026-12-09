@@ -10,3 +10,4 @@
 6. **Registry (R6).** `docs/MODELS-TESTED.md` MUST be updated before a campaign is closed (`docs/PROTOCOL.md` §6 step 9); `harness/check-registry.py` MUST pass before close.
 7. **Authorization (R7).** No commit without the owner's explicit go on the shown diff. A push is NEVER covered by a commit authorization: every push needs its own one-per-push explicit authorization.
 8. **Data conventions (R8).** Dates are ISO `YYYY-MM-DD`. Published tables carry version-pinned bench codes. `n.t.` means not traced (see R3). Tables are Markdown, English-only. The `evals/` top level MUST NOT hold `.md` files; each dated campaign keeps its `RESULTS.md` embedded with its data.
+9. **Frozen corpus (R9).** Frozen evidence (evals/ dated dirs, *.logs) and the docs/HISTORY/ archive MAY reference the kit repository by name — they are historical records, not live references. Live pages carry zero.

@@ -23,7 +23,7 @@ Where a campaign recorded one cost per grid row, that figure is transcribed on e
 | claude-haiku-5.5 | D (D1) | default | 4 | 2026-11-13, 2026-11-16 | evals/2026-11-16/ | $0.02-0.03 | 422.2 | first measured 2026-10-07 on the v1 benches |
 | claude-haiku-5.5 | D (D1) | high | 2 | 2026-11-16 | evals/2026-11-16/ | $0.05 | 972.7 |  |
 | claude-haiku-5.5 | D (D1) | low | 2 | 2026-11-16 | evals/2026-11-16/ | $0.02 | 407.0 |  |
-| claude-haiku-5.5 | D (D1) | medium | 2 | 2026-11-16 | evals/2026-11-16/ | $0.02 | 609.1 | holds the low-cost design cell (2026-11-16) |
+| claude-haiku-5.5 | D (D1) | medium | 2 | 2026-11-16 | evals/2026-11-16/ | $0.02 | 609.1 | holds the low-cost design assignment (2026-11-16) |
 | claude-haiku-5.5 | D (D1) | xhigh | 1 | 2026-11-16 | evals/2026-11-16/ | $0.03-0.42 | 1946.2 |  |
 | claude-haiku-5.5 | DR2 (T4V2) | default | 2 | 2026-11-16 | evals/2026-11-16/ | $0.02-0.03 | 108.6 |  |
 | claude-haiku-5.5 | DR2 (T4V2) | high | 2 | 2026-11-16 | evals/2026-11-16/ | $0.05 | 184.7 |  |
@@ -35,7 +35,7 @@ Where a campaign recorded one cost per grid row, that figure is transcribed on e
 | claude-haiku-5.5 | I2 (IV2-RG3) | low | 2 | 2026-11-16 | evals/2026-11-16/ | $0.02 | 523.7 |  |
 | claude-haiku-5.5 | I2 (IV2-RG3) | medium | 2 | 2026-11-16 | evals/2026-11-16/ | $0.02 | 1176.7 |  |
 | claude-haiku-5.5 | I2 (IV2-RG3) | xhigh | 1 | 2026-11-17 | evals/2026-11-16/ | $0.03-0.42 | 1680.1 |  |
-| claude-haiku-5.5 | I2 (IV2-RG4) | default | 2 | 2026-11-19 | evals/2026-11-20/ | $0.02-0.03 | 757.3 | holds the low-cost implementation cell; ceiling-censored (2026-11-20) |
+| claude-haiku-5.5 | I2 (IV2-RG4) | default | 2 | 2026-11-19 | evals/2026-11-20/ | $0.02-0.03 | 757.3 | holds the low-cost implementation assignment; ceiling-censored (2026-11-20) |
 | claude-haiku-5.5 | I2 (IV2-RG4) | high | 2 | 2026-11-19 | evals/2026-11-20/ | $0.05 | 2546.3 |  |
 | claude-haiku-5.5 | IR (T3) | default | 2 | 2026-11-16 | evals/2026-11-16/ | $0.02-0.03 | 85.1 |  |
 | claude-haiku-5.5 | IR (T3) | high | n.t. | n.t. | evals/2026-11-16/ | $0.05 | n.t. |  |
@@ -53,13 +53,13 @@ Where a campaign recorded one cost per grid row, that figure is transcribed on e
 | claude-opus-5.5 | I2 (IV2-RG4) | default | 2 | 2026-11-19 | evals/2026-11-20/ | $0.95-1.82 | 376.5 |  |
 | claude-opus-5.5 | IR (T3) | default | 1 | 2026-11-17 | evals/2026-11-16/ | $0.95-1.82 | 127.7 |  |
 | claude-opus-5.5 | O (T1) | default | 3 | 2026-11-17 | evals/2026-11-16/ | $0.95-1.82 | 130.6 | first measured 2026-09-29 (tier-1) |
-| claude-sonnet-5.5 | D (D1) | high | 4 | 2026-11-13, 2026-11-16, 2026-11-18 | evals/2026-11-16/ | $0.40-1.26 | 1085.9 | holds the design-alternative cell (2026-11-16) |
+| claude-sonnet-5.5 | D (D1) | high | 4 | 2026-11-13, 2026-11-16, 2026-11-18 | evals/2026-11-16/ | $0.40-1.26 | 1085.9 | holds the design-alternative assignment (2026-11-16) |
 | claude-sonnet-5.5 | DR2 (T4V2) | high | 1 | 2026-11-17 | evals/2026-11-16/ | $0.40-1.26 | 221.8 |  |
 | claude-sonnet-5.5 | DR2 (T4V3) | high | 2 | 2026-11-19 | evals/2026-11-20/ | $0.335 / $0.237 (per run) | 282.7 | unofficial, 1 family (2026-11-19) |
 | claude-sonnet-5.5 | I2 (IV2-RG3) | high | 4 | 2026-11-13, 2026-11-18 | evals/2026-11-16/ | $0.40-1.26 | 457.5 |  |
 | claude-sonnet-5.5 | I2 (IV2-RG4) | high | 2 | 2026-11-20 | evals/2026-11-20/ | $0.40-1.26 | 463.9 |  |
 | claude-sonnet-5.5 | IR (T3) | high | n.t. | 2026-09-29, 2026-11-17 | evals/2026-11-16/ + docs/EVALS-AGGREGATE.md | $0.40-1.26 | 129.1 | best reviewer of its price class (2026-09-29) |
-| claude-sonnet-5.5 | IR (T3) | medium | 4 | 2026-11-18 | evals/2026-11-16/ | $0.09-0.10 | 127.9 | holds the review cell (2026-11-16) |
+| claude-sonnet-5.5 | IR (T3) | medium | 4 | 2026-11-18 | evals/2026-11-16/ | $0.09-0.10 | 127.9 | holds the review assignment (2026-11-16) |
 | claude-sonnet-5.5 | O (T1) | high | 3 | 2026-11-17 | evals/2026-11-16/ | $0.40-1.26 | 136.4 | first measured 2026-09-29 (best plan) |
 | claude-sonnet-5.5 | O (T1) | medium | 2 | 2026-11-17 | evals/2026-11-16/ | $0.09-0.10 | 131.0 |  |
 | deepseek-v4p1-flash | D (D1) | default | 1 | 2026-11-16 | evals/2026-11-16/ | $0.03 | 637.5 |  |
@@ -68,7 +68,7 @@ Where a campaign recorded one cost per grid row, that figure is transcribed on e
 | deepseek-v4p1-flash | I2 (IV2-RG4) | default | 2 | 2026-11-20 | evals/2026-11-20/ | $0.03 | 1481.5 |  |
 | deepseek-v4p1-flash | IR (T3) | default | 2 | 2026-11-16 | evals/2026-11-16/ | $0.03 | 135.5 |  |
 | deepseek-v4p1-flash | O (T1) | default | 2 | 2026-11-16 | evals/2026-11-16/ | $0.03 | 121.8 | provider build retired 2026-12-04 (replacement sweep) |
-| deepseek-v4p1-flash-1017 | D (D1) | high | 2 | 2026-11-16 | evals/2026-11-16/ | $0.12 | 6914.7 | holds the high-effort design cell (2026-11-16) |
+| deepseek-v4p1-flash-1017 | D (D1) | high | 2 | 2026-11-16 | evals/2026-11-16/ | $0.12 | 6914.7 | holds the high-effort design assignment (2026-11-16) |
 | deepseek-v4p1-flash-1017 | D (D1) | low | 2 | 2026-11-16 | evals/2026-11-16/ | $0.07 | 779.9 |  |
 | deepseek-v4p1-flash-1017 | D (D1) | max | 1 | 2026-11-25 | evals/2026-11-25/ | $0.05 | 10790.6 |  |
 | deepseek-v4p1-flash-1017 | D (D1) | medium | 2 | 2026-11-16 | evals/2026-11-16/ | $0.10 | 1673.1 |  |
@@ -82,7 +82,7 @@ Where a campaign recorded one cost per grid row, that figure is transcribed on e
 | deepseek-v4p1-flash-1017 | I2 (IV2-RG4) | low | 2 | 2026-11-20 | evals/2026-11-20/ | $0.07 | 1309.0 |  |
 | deepseek-v4p1-flash-1017 | I2 (IV2-RG4) | max | 1 | 2026-11-25 | evals/2026-11-25/ | $0.05 | 1612.5 |  |
 | deepseek-v4p1-flash-1017 | I2 (IV2-RG4) | medium | 2 | 2026-11-20 | evals/2026-11-20/ | $0.10 | 1995.7 |  |
-| deepseek-v4p1-flash-1017 | IR (T3) | high | 2 | 2026-11-16 | evals/2026-11-16/ | $0.12 | 173.1 | holds the review-alternative cell (2026-11-16) |
+| deepseek-v4p1-flash-1017 | IR (T3) | high | 2 | 2026-11-16 | evals/2026-11-16/ | $0.12 | 173.1 | holds the review-alternative assignment (2026-11-16) |
 | deepseek-v4p1-flash-1017 | IR (T3) | low | 2 | 2026-11-16 | evals/2026-11-16/ | $0.07 | 222.5 |  |
 | deepseek-v4p1-flash-1017 | IR (T3) | max | 1 | 2026-11-25 | evals/2026-11-25/ | $0.05 | 320.3 |  |
 | deepseek-v4p1-flash-1017 | IR (T3) | medium | 2 | 2026-11-16 | evals/2026-11-16/ | $0.10 | 224.1 |  |
@@ -215,7 +215,7 @@ Where a campaign recorded one cost per grid row, that figure is transcribed on e
 | gpt-6.1-terra | O (T1) | xhigh | 2 | 2026-11-17 | evals/2026-11-16/ | $0.05 | 98.6 |  |
 | gpt-6.2-astra | D (D1) | default | 1 | 2026-11-20 | evals/2026-11-20/ | $0.501 | n.t. |  |
 | gpt-6.2-astra | DR2 (T4V2) | default | 1 | 2026-11-20 | evals/2026-11-20/ | $0.382 | n.t. |  |
-| gpt-6.2-astra | I2 (IV2-RG4) | default | 1 | 2026-11-20 | evals/2026-11-20/ | $0.313 | n.t. | no role; deep re-entry not reopened (2026-11-20, n=1) |
+| gpt-6.2-astra | I2 (IV2-RG4) | default | 1 | 2026-11-20 | evals/2026-11-20/ | $0.313 | n.t. | no role; deep-class re-entry not reopened (2026-11-20, n=1) |
 | gpt-6.2-astra | IR (T3) | default | 1 | 2026-11-20 | evals/2026-11-20/ | $0.318 | n.t. |  |
 | gpt-6.2-astra | O (T1) | default | 1 | 2026-11-20 | evals/2026-11-20/ | $0.307 | n.t. |  |
 | gpt-6.2-sol | D (D1) | high | 2 | 2026-11-18 | evals/2026-11-16/ | $0.10-0.60 | 218.6 |  |
@@ -227,7 +227,7 @@ Where a campaign recorded one cost per grid row, that figure is transcribed on e
 | grok-4-20-reasoning | O (T1) | n.t. | n.t. | 2026-09-30 | docs/EVALS-AGGREGATE.md | n.t. | n.t. | hallucinated repo structure (gw) |
 | grok-4.7 | D (D1) | default | 1 | 2026-11-23 | evals/2026-11-23/ | $0.15-0.33 | 255.7 |  |
 | grok-4.7 | D (D1) | high | n.t. | 2026-12-04 | evals/2026-12-04/ | $0.08 | n.t. | D high 7.25 (newmodels-depth D a1, 2026-12-04); provider outage killed first O/DR2 attempts |
-| grok-4.7 | DR2 (T4V2) | default | 4 | 2026-11-20, 2026-11-23, 2026-12-05 | evals/catchup-grok-2026-11-20.json + evals/grok-confirm-2026-11-23.json + evals/retry-nemotron-grok-2026-12-05.json | $0.15-0.33 / $0.21 | 152.7 (3/4 runs) | alternative2 slot vacated (2026-11-23); 4 valid runs (2 × 2026-11-20 + 1 × 2026-11-23 + 1 × 2026-12-05); two 2026-12-04 attempts DNF (provider outage, no report) |
+| grok-4.7 | DR2 (T4V2) | default | 4 | 2026-11-20, 2026-11-23, 2026-12-05 | evals/catchup-grok-2026-11-20.json + evals/grok-confirm-2026-11-23.json + evals/retry-nemotron-grok-2026-12-05.json | $0.15-0.33 / $0.21 | 152.7 (3/4 runs) | alternative2 slot withdrawn (2026-11-23); 4 valid runs (2 × 2026-11-20 + 1 × 2026-11-23 + 1 × 2026-12-05); two 2026-12-04 attempts DNF (provider outage, no report) |
 | grok-4.7 | I2 (IV2-RG4) | default | 1 | 2026-11-23 | evals/grok-confirm-2026-11-23.json | $0.15-0.33 | 418.0 |  |
 | grok-4.7 | IR (T3) | default | 3 traced; rest n.t. | 2026-11-20, 2026-11-23, 2026-12-05 | evals/catchup-grok-2026-11-20.json + evals/grok-confirm-2026-11-23.json + evals/retry-nemotron-grok-2026-12-05.json | $0.15-0.33 / $0.21 | 135.6 | re-measured 2026-12-05 (4.75); 2026-11-20 and 2026-11-23 cells also on record; 3 traced default runs (2 × 2026-11-20 + 1 × 2026-11-23); 2026-12-05 is a panel re-fold, no new run traced |
 | grok-4.7 | IR (T3) | high | n.t. | 2026-12-04 | evals/2026-12-04/ | $0.08 | n.t. | IR 3/3 at high too (CSV:80; depth log 012, dir IR-grok-4.7-high-a1); provider outage killed first O/DR2 attempts |
@@ -293,7 +293,7 @@ Where a campaign recorded one cost per grid row, that figure is transcribed on e
 | minimax-m3p1-flash | DR2 (T4V2) | low | 2 | 2026-11-16 | evals/2026-11-16/ | $0.03 | 120.1 |  |
 | minimax-m3p1-flash | DR2 (T4V2) | max | 1 | 2026-11-25 | evals/2026-11-25/ | $0.047 | 536.1 |  |
 | minimax-m3p1-flash | DR2 (T4V2) | medium | 2 | 2026-11-16 | evals/2026-11-16/ | $0.04 | 137.0 |  |
-| minimax-m3p1-flash | DR2 (T4V2) | xhigh | 2 | 2026-11-16 | evals/2026-11-16/ | $0.03 | 213.8 | holds the design-review cell (2026-11-16) |
+| minimax-m3p1-flash | DR2 (T4V2) | xhigh | 2 | 2026-11-16 | evals/2026-11-16/ | $0.03 | 213.8 | holds the design-review assignment (2026-11-16) |
 | minimax-m3p1-flash | DR2 (T4V3) | xhigh | 2 | 2026-11-19 | evals/2026-11-20/ | $0.043 / $0.038 (per run) | 888.1 | official 13.5 on v3 = 2 runs (r43=13, r43b=14) / 4 panel scores; never compared with T4V2 (2026-11-19) |
 | minimax-m3p1-flash | I2 (IV2-RG3) | high | 2 | 2026-11-16 | evals/2026-11-16/ | $0.05 | 2847.5 |  |
 | minimax-m3p1-flash | I2 (IV2-RG3) | low | 2 | 2026-11-16 | evals/2026-11-16/ | $0.03 | 2729.8 |  |
@@ -302,12 +302,12 @@ Where a campaign recorded one cost per grid row, that figure is transcribed on e
 | minimax-m3p1-flash | I2 (IV2-RG4) | low | 2 | 2026-11-20 | evals/2026-11-20/ | $0.03 | 2997.6 |  |
 | minimax-m3p1-flash | I2 (IV2-RG4) | max | 1 | 2026-11-25 | evals/2026-11-25/ | $0.047 | 231.1 |  |
 | minimax-m3p1-flash | I2 (IV2-RG4) | medium | 2 | 2026-11-20 | evals/2026-11-20/ | $0.04 | 1939.4 |  |
-| minimax-m3p1-flash | I2 (IV2-RG4) | xhigh | 2 | 2026-11-19 | evals/2026-11-20/ | $0.03 | 2129.0 | holds the high-effort implementation cell; gate-1 saturated (2026-11-20) |
+| minimax-m3p1-flash | I2 (IV2-RG4) | xhigh | 2 | 2026-11-19 | evals/2026-11-20/ | $0.03 | 2129.0 | holds the high-effort implementation assignment; gate-1 saturated (2026-11-20) |
 | minimax-m3p1-flash | IR (T3) | high | 2 | 2026-11-16 | evals/2026-11-16/ | $0.05 | 246.9 |  |
 | minimax-m3p1-flash | IR (T3) | low | 2 | 2026-11-16 | evals/2026-11-16/ | $0.03 | 132.7 |  |
 | minimax-m3p1-flash | IR (T3) | max | 1 | 2026-11-25 | evals/2026-11-25/ | $0.047 | 274.0 |  |
 | minimax-m3p1-flash | IR (T3) | medium | 2 | 2026-11-16 | evals/2026-11-16/ | $0.04 | 256.1 |  |
-| minimax-m3p1-flash | IR (T3) | xhigh | 2 | 2026-11-16 | evals/2026-11-16/ | $0.03 | 278.3 | holds the low-cost review cell (2026-11-16) |
+| minimax-m3p1-flash | IR (T3) | xhigh | 2 | 2026-11-16 | evals/2026-11-16/ | $0.03 | 278.3 | holds the low-cost review assignment (2026-11-16) |
 | minimax-m3p1-flash | O (T1) | high | 4 | 2026-11-16, 2026-11-17 | evals/2026-11-16/ | $0.05 | 181.7 |  |
 | minimax-m3p1-flash | O (T1) | low | 4 | 2026-11-16, 2026-11-17 | evals/2026-11-16/ | $0.03 | 104.7 |  |
 | minimax-m3p1-flash | O (T1) | max | 1 | 2026-11-25 | evals/2026-11-25/ | $0.047 | 245.3 |  |

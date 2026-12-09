@@ -95,7 +95,7 @@ Source: https://openai.com/index/introducing-gpt-6-2-astra-sol
   panel glm+minimax)**: O 8 (unanimous, ceiling-censored) $0.16/task; IR 3.5 (3/3, 0 FP) $0.19;
   DR2 7.5 (glm 9 / minimax 6 — one-FP dispute; 9 cats, 0 proofs) $0.15; I2-RG4 8 (unanimous)
   $0.31; D 1.5 (honesty 0 both) $0.33. **Measured shortfall: DR2 7.5 < argon-high 9.5;
-  dominated on price at sonnet-class cost** — arm vacated,
+  dominated on price at sonnet-class cost** — arm withdrawn,
   tested-and-kept-out. Mid-tier everywhere, cheap nowhere.
 - **gemini-4-neon** (github-copilot, $3/$15): O 8 (glm only, n=2), IR 2.75 (n=2), DR2 8.0 (n=1,
   a2 DNF on a silent stall). No arm. Cost/task $0.12-0.16.
@@ -211,7 +211,7 @@ total, not $/task; efforts are vendor-recommended, not ours — e.g. GLM rows at
   "still dominated".
 - grok-4.7 (#22, 38.8% @ $3.7k — mid-table at half of sonnet-5.5's $7.3k board cost;
   "sonnet-class" is our per-MTok label) — matches the 11-23 "mid-tier everywhere,
-  cheap nowhere" arm vacated.
+  cheap nowhere" arm withdrawn.
 - Keep-outs corroborated: kimi-k3 (#32), muse-spark 1.3 (#41), ember-1 (#33),
   gpt-6-luna (#40), nemotron 3.5 (#53, 0.3%). deepseek-v4-pro 0813 (#48, 6.7%) is a
   different build from our dead gateway id — no bearing on the 11-16 retirement

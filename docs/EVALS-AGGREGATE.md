@@ -105,7 +105,7 @@ cells above; the raw evidence (`2026-10-14/costs.json`) was retired to git histo
 (the pre-cleanup commits of this repository);
 `n.t. (total only)` — the campaign archived totals, per-task costs were not
 recorded. The 4-task totals in the Roles table below are kept as a budget
-sanity-check only — never a role arbiter (see Standing lessons).
+sanity-check only — never a role decider (see Standing lessons).
 
 **Confirmation runs 10-14** (second run of the same arm): gemini-4-argon `high` T4 10 → 8 (avg **9/10 over 2 runs**, variance noted — missed renames + hardcoded config); qwen3p8 `low` T3 3/3+2 → 2/3 (variance CONFIRMED — missed the manifest-purge defect, minimax lesson applies: `low` out for review roles).
 
@@ -205,7 +205,7 @@ session record (`run-ops.tsv`, 509 runs).
 - Role-decided per-task costs (2026-10-15 methodology): an arm is decided
   on the task that arm performs — quality measured on that task, cost paid
   on that task. The 4-task total is a budget sanity-check only, never an
-  arbiter: a model good on T1 and expensive there can lose on total to a
+  decider: a model good on T1 and expensive there can lose on total to a
   model bad on T1 but cheap there, and the total would hide the
   role-relevant cost.
 - Price over speed: when two models sit in the same quality tier, the

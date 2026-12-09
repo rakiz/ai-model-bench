@@ -293,17 +293,24 @@ BANNED_CLAUSE = re.compile(
 # Tokens are assembled from pieces so this gate source itself stays clean.
 _C, _S = "cheap" + "-", "strong" + "-"
 _A, _A2 = "-alternative", "-alternative2"
+_alt, _deep = "alt" + "-", "deep" + "-"
+_ARBITER = "arb" + "iter"
 _RUNG_TOKENS = (
-    _C + "code", _S + "code", _S + "code" + _A, _S + "code" + _A2,
-    _C + "design", _S + "design", _S + "design" + _A, _S + "design" + _A2,
+    _C + "code", _S + "code", _alt + "code", _deep + "code",
+    _S + "code" + _A, _S + "code" + _A2,
+    _C + "design", _S + "design", _alt + "design", _deep + "design",
+    _S + "design" + _A, _S + "design" + _A2,
     _C + "design" + "-review", _S + "design" + "-review",
-    _S + "design" + "-review" + _A, _S + "design" + "-review" + _A2,
-    _C + "review", _S + "review", _S + "review" + _A, _S + "review" + _A2,
-    _C + "mech", "deep" + "-consult", "deep" + "-design" + "-review",
+    _alt + "design" + "-review", _S + "design" + "-review" + _A,
+    _S + "design" + "-review" + _A2,
+    _C + "review", _S + "review", _alt + "review", _deep + "review",
+    _S + "review" + _A, _S + "review" + _A2,
+    _C + "mech", _C + "explore", "deep" + "-consult", "deep" + "-design" + "-review",
+    _ARBITER,
 )
 RUNG_NOTE = re.compile(
     r"\b(?:" + "|".join(re.escape(t) for t in _RUNG_TOKENS) + r")\b"
-    r"|\b(?:verdict|arbitration)\s*:|\barbitrat(?:ed|ion)\b"
+    r"|\b(?:verdict|arbitration)\s*:|\barbitrat(?:ed|ion)\b|\b" + _ARBITER + r"\b"
     r"|\b(?:" + "se" + "at" + "|" + "ru" + "ng" + r")s?\b|\b" + "decided" + "-on" + r"\b|\b" + "ros" + "ter" + r"\b"
     r"|\b" + "dev-workflow-" + "kit" + r"\b|\b" + "fall" + "back" + r"s?\b"
     r"|\b(?:deep|explore)\s+(?:" + "se" + "at" + "|" + "ru" + "ng" + r")\b",

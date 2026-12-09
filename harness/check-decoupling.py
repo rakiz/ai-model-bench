@@ -22,16 +22,20 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 # Consumer assignment vocabulary. Hyphenated tokens are the signal: ordinary
-# English "strong review" or "deep defects" is not a rung name.
+# English "strong review" or "deep defects" is not a rung name. The four-tier
+# names (cheap/strong/alt/deep) and the arbiter special seat are the consumer's
+# current roster; the older names stay banned so stale consumer text is caught.
 RUNG_TOKENS = (
-    "cheap-code", "strong-code", "strong-code-alternative",
-    "strong-code-alternative2", "cheap-design", "strong-design",
+    "cheap-code", "strong-code", "alt-code", "deep-code",
+    "strong-code-alternative", "strong-code-alternative2",
+    "cheap-design", "strong-design", "alt-design", "deep-design",
     "strong-design-alternative", "strong-design-alternative2",
-    "cheap-design-review", "strong-design-review",
+    "cheap-design-review", "strong-design-review", "alt-design-review",
     "strong-design-review-alternative", "strong-design-review-alternative2",
-    "cheap-review", "strong-review", "strong-review-alternative",
-    "strong-review-alternative2", "cheap-mech", "deep-consult",
-    "deep-design-review",
+    "cheap-review", "strong-review", "alt-review", "deep-review",
+    "strong-review-alternative", "strong-review-alternative2",
+    "cheap-mech", "cheap-explore", "deep-consult", "deep-design-review",
+    "arbiter",
 )
 VOCAB_TOKENS = RUNG_TOKENS + ("roster", "seat", "rung", "decided-on",
                               "dev-workflow-kit", "fallback",

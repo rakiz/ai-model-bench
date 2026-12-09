@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# kill-tree.sh — fail-closed kill of a process AND all of its descendants (fix for the arbiter overspend).
+# kill-tree.sh — fail-closed kill of a process AND all of its descendants (fix for a runaway-tree overspend).
 # Library (source it) + self-test (run it with --self-test). kill_tree ROOT [GRACE]:
 #   1) snapshot the whole tree BEFORE signalling (orphans re-parent to 1 and would be invisible afterwards),
 #   2) TERM everything in the snapshot, 3) wait GRACE s, 4) KILL every survivor from the union of snapshots,

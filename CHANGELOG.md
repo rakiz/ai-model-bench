@@ -4,7 +4,7 @@ All notable changes to this project are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 This repository had no releases before 0.1.0; later entries accumulate below this section.
 
-## [0.1.0] - 2026-12-08
+## [0.10.0] - 2026-12-09
 
 ### Added
 

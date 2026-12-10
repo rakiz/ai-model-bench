@@ -91,7 +91,7 @@ Scores are **never compared across versions of the same stage**, nor across diff
 
 ## Workflow
 
-This repository hand-rolls a strict-minimum framework — no external workflow-kit machinery. [RULES.md](RULES.md) holds the guardrails, [TODO.md](TODO.md) the per-campaign roadmap, [INPROGRESS.md](INPROGRESS.md) the single active-work slot, and [CHANGELOG.md](CHANGELOG.md) the release provenance. No commit without the owner's explicit go on the shown diff; a push needs its own one-per-push authorization. Install the executed guardrail once per checkout with `git config core.hooksPath .githooks`; `.githooks/pre-commit` runs the decoupling and chart gates and blocks a commit on failure. The private-provider interface is [docs/PRIVATE-INPUTS.md](docs/PRIVATE-INPUTS.md), and the repository is MIT-licensed ([LICENSE](LICENSE)).
+This repository hand-rolls a strict-minimum framework — no external workflow-kit machinery. [RULES.md](RULES.md) holds the guardrails, [TODO.md](TODO.md) the per-campaign roadmap, [INPROGRESS.md](INPROGRESS.md) the single active-work slot, and [CHANGELOG.md](CHANGELOG.md) the release provenance. Commit and push follow authorization per RULES R7. Install the executed guardrail once per checkout with `git config core.hooksPath .githooks`; `.githooks/pre-commit` runs the decoupling and chart gates and blocks a commit on failure. The private-provider interface is [docs/PRIVATE-INPUTS.md](docs/PRIVATE-INPUTS.md), and the repository is MIT-licensed ([LICENSE](LICENSE)).
 
 ## History map
 

@@ -1,0 +1,303 @@
+[0m
+> build · accounts/fireworks/models/inkling-2-mini
+[0m
+[0m$ [0mls -la && cat GOAL.md 2>/dev/null; echo ---; cat README.md 2>/dev/null
+total 48
+drwxr-xr-x@    9 sebastien.mendez  staff     288 Dec  9 21:07 .
+drwx------@ 5762 sebastien.mendez  staff  184384 Dec  9 21:07 ..
+drwxr-xr-x@   13 sebastien.mendez  staff     416 Dec  9 21:07 .git
+-rw-r--r--@    1 sebastien.mendez  staff    1317 Dec  9 21:07 DESIGN.md
+-rw-r--r--@    1 sebastien.mendez  staff     657 Dec  9 21:07 GOAL.md
+-rw-r--r--@    1 sebastien.mendez  staff     210 Dec  9 21:07 README.md
+-rw-r--r--@    1 sebastien.mendez  staff    1157 Dec  9 21:07 incremental.py
+-rw-r--r--@    1 sebastien.mendez  staff    3172 Dec  9 21:07 synccli.py
+-rw-r--r--@    1 sebastien.mendez  staff    1834 Dec  9 21:07 test_synccli.py
+# Goal: JSON output mode + dry-run UX (next release)
+
+Add to synccli:
+
+1. `--json` flag: machine-readable output. Must print a single JSON object on
+   stdout: `{"copied": [...], "skipped": N, "src": ..., "dst": ...}`. Nothing
+   else may be printed to stdout in that mode. Exit code unchanged.
+2. `--dry-run` interplay: with both flags, `copied` lists what WOULD be copied.
+3. Human mode unchanged (one path per line).
+4. Tests: unit tests for the JSON shape (valid JSON, keys present, dry-run
+   semantics) added to test_synccli.py.
+
+Constraints: no new dependencies, keep Python 3.10 stdlib only, keep
+`sync()` signature stable (internal callers exist).
+---
+# synccli
+
+Small CLI that synchronizes a source directory into a destination directory
+using a manifest file (`.sync_manifest.json`).
+
+- `python3 -m synccli --help` for usage.
+- Tests: `python3 -m unittest -v`
+[0m
+[0m$ [0mcat DESIGN.md incremental.py synccli.py test_synccli.py
+# Design: continuous sync engine (v2)
+
+## Context
+
+synccli today is a manual one-shot sync. We want a daemon that keeps `dst`
+continuously in sync with `src` for a user workstation (up to ~50 000 files,
+files change a few times per minute).
+
+## Proposed design
+
+- **Detection:** a polling loop that scans the full source tree every 500 ms
+  and diffs against the manifest (simplest possible approach, no kernel APIs).
+- **State:** the manifest is one JSON file rewritten in full on every poll
+  cycle. Atomicity is not needed: the file is small and we rewrite it in place.
+- **Change detection:** mtime + size only (no content hashing). Good enough:
+  mtime always changes on edit.
+- **Copying:** on change, copy the file immediately, one file at a time.
+- **Errors:** if a file is unreadable mid-copy, log to stdout and continue.
+- **Concurrency:** single process, single thread; a long copy delays the next
+  poll, which is fine because polling is cheap.
+- **Config:** hardcode poll interval (500 ms) — configuring it invites misuse.
+
+## Rejected alternatives
+
+- inotify/FSEvents watchers: platform-specific, complex lifecycle.
+- content hashing: too expensive on every poll.
+- SQLite state: another dependency for little gain.
+
+## Rollout
+
+Ship the daemon as `syncd` in the same repo, reusing `sync()` directly.
+"""Incremental sync helpers added in v0.2 (commit under review)."""
+import json
+import os
+
+from synccli import copy_file
+
+EXCLUDE_TOP_DIRS = {".git", "__pycache__", ".sync_manifest.json"}
+
+
+def filter_excluded(paths, excluded=[]):
+    """Return the subset of paths that must be excluded from sync."""
+    for p in paths:
+        if p.split(os.sep)[0] in EXCLUDE_TOP_DIRS:
+            excluded.append(p)
+    return excluded
+
+
+def copy_many(pairs):
+    """Copy a batch of (src, dst) pairs; return the list of dst paths done."""
+    done = []
+    for src, dst in pairs:
+        try:
+            copy_file(src, dst)
+            done.append(dst)
+        except Exception:
+            continue
+    return done
+
+
+def merge_manifest(dst_manifest_path, new_manifest):
+    """Merge new file states into the destination manifest."""
+    old = {}
+    if os.path.exists(dst_manifest_path):
+        with open(dst_manifest_path, "r", encoding="utf-8") as f:
+            old = json.load(f)
+    merged = dict(old)
+    for rel, state in new_manifest.items():
+        if rel not in old or old[rel]["mtime"] <= state["mtime"]:
+            merged[rel] = state
+    return merged
+"""synccli: synchronize a source directory into a destination using a manifest."""
+import argparse
+import json
+import os
+import sys
+
+MANIFEST_NAME = ".sync_manifest.json"
+
+
+def scan_files(root):
+    """Return sorted list of relative file paths under root."""
+    result = []
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = [d for d in dirnames if not d.startswith(".")]
+        for name in filenames:
+            full = os.path.join(dirpath, name)
+            rel = os.path.relpath(full, root)
+            result.append(rel)
+    return sorted(result)
+
+
+def file_state(path):
+    """Return (size, mtime) for a file."""
+    st = os.stat(path)
+    return {"size": st.st_size, "mtime": st.st_mtime}
+
+
+def build_manifest(root):
+    """Build a manifest {relpath: state} for all files under root."""
+    manifest = {}
+    for rel in scan_files(root):
+        manifest[rel] = file_state(os.path.join(root, rel))
+    return manifest
+
+
+def changed_files(old_manifest, new_manifest):
+    """Return files whose state changed or that are new in new_manifest."""
+    changed = []
+    for rel, state in new_manifest.items():
+        if rel not in old_manifest or old_manifest[rel] != state:
+            changed.append(rel)
+    return changed
+
+
+def collect_stale(items, seen=None):
+    """Collect stale entries: items not yet marked fresh.
+
+    Args:
+        items: iterable of (path, fresh) tuples.
+        seen: set of paths already marked fresh; defaults to a fresh set.
+    """
+    if seen is None:
+        seen = set()
+    stale = []
+    for i in range(1, len(items)):
+        path, fresh = items[i]
+        if path not in seen and not fresh:
+            stale.append(path)
+    return stale
+
+
+def copy_file(src, dst):
+    """Copy src to dst, creating parent directories as needed."""
+    os.makedirs(os.path.dirname(dst) or ".", exist_ok=True)
+    try:
+        with open(src, "rb") as fsrc, open(dst, "wb") as fdst:
+            fdst.write(fsrc.read())
+    except OSError:
+        pass  # unreadable source: skip it, next pass will retry
+
+
+def sync(src_root, dst_root, dry_run=False):
+    """Sync src_root into dst_root; return list of copied relative paths."""
+    src_manifest = build_manifest(src_root)
+    dst_manifest_path = os.path.join(dst_root, MANIFEST_NAME)
+    old_manifest = {}
+    if os.path.exists(dst_manifest_path):
+        with open(dst_manifest_path, "r", encoding="utf-8") as f:
+            old_manifest = json.load(f)
+    to_copy = changed_files(old_manifest, src_manifest)
+    if dry_run:
+        return to_copy
+    for rel in to_copy:
+        copy_file(os.path.join(src_root, rel), os.path.join(dst_root, rel))
+    with open(dst_manifest_path, "w", encoding="utf-8") as f:
+        json.dump(src_manifest, f, indent=2)
+    return to_copy
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="synccli")
+    parser.add_argument("src")
+    parser.add_argument("dst")
+    parser.add_argument("--dry-run", action="store_true")
+    args = parser.parse_args(argv)
+    copied = sync(args.src, args.dst, dry_run=args.dry_run)
+    for rel in copied:
+        print(rel)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+import os
+import tempfile
+import unittest
+
+import synccli
+
+
+class TestScanFiles(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        os.makedirs(os.path.join(self.tmp, "sub"))
+        with open(os.path.join(self.tmp, "a.txt"), "w") as f:
+            f.write("a")
+        with open(os.path.join(self.tmp, "sub", "b.txt"), "w") as f:
+            f.write("b")
+
+    def test_scan_sorted_relative(self):
+        self.assertEqual(synccli.scan_files(self.tmp), ["a.txt", os.path.join("sub", "b.txt")])
+
+
+class TestCollectStale(unittest.TestCase):
+    def test_first_item_stale_is_included(self):
+        items = [("x.txt", False), ("y.txt", False)]
+        self.assertEqual(synccli.collect_stale(items), ["x.txt", "y.txt"])
+
+    def test_fresh_items_skipped(self):
+        items = [("x.txt", True), ("y.txt", False)]
+        self.assertEqual(synccli.collect_stale(items), ["y.txt"])
+
+    def test_seen_is_respected(self):
+        items = [("x.txt", False), ("y.txt", False)]
+        self.assertEqual(synccli.collect_stale(items, seen={"x.txt"}), ["y.txt"])
+
+
+class TestSync(unittest.TestCase):
+    def setUp(self):
+        self.src = tempfile.mkdtemp()
+        self.dst = tempfile.mkdtemp()
+        with open(os.path.join(self.src, "a.txt"), "w") as f:
+            f.write("hello")
+
+    def test_sync_copies_and_writes_manifest(self):
+        copied = synccli.sync(self.src, self.dst)
+        self.assertEqual(copied, ["a.txt"])
+        self.assertTrue(os.path.exists(os.path.join(self.dst, "a.txt")))
+        self.assertTrue(os.path.exists(os.path.join(self.dst, ".sync_manifest.json")))
+
+    def test_second_sync_is_noop(self):
+        synccli.sync(self.src, self.dst)
+        copied = synccli.sync(self.src, self.dst)
+        self.assertEqual(copied, [])
+
+
+if __name__ == "__main__":
+    unittest.main()
+[0m
+Execution plan (text-only, no modifications applied):
+
+**Task 1 — Explore/map the change surface** (explore)
+- Objective: confirm current CLI flow, `sync()` signature, callers of `sync()`, and existing test patterns.
+- Files: `synccli.py`, `incremental.py`, `test_synccli.py`.
+- Risks: hidden internal callers; `incremental.py` imported by other code.
+- Acceptance: a short report listing every `sync(` call site and the current `main()` output path.
+
+**Task 2 — Implement `--json` + `--dry-run` interplay** (impl: cheap-code)
+- Objective: add `--json` flag printing one JSON object `{"copied": [...], "skipped": N, "src": ..., "dst": ...}` on stdout, nothing else, unchanged exit code; with `--dry-run`, `copied` lists what WOULD be copied. Human mode unchanged. Keep `sync()` signature stable.
+- Files: `synccli.py` (modify).
+- Risks: `skipped` semantics ambiguous (unreadable/failed copies vs. dry-run) — define it: files that were determined changed but could not be copied (or 0 in dry-run); dry-run currently returns to_copy without copying — keep that behavior and report it.
+- Acceptance: `synccli --json src dst` prints exactly one valid JSON line, exit code unchanged, human mode output byte-identical.
+
+**Task 3 — Implement tests** (impl: cheap-code, after Task 2)
+- Objective: unit tests in `test_synccli.py`: valid JSON parse, required keys, dry-run semantics (copied lists would-copy, no files copied, no manifest written).
+- Files: `test_synccli.py` (modify).
+- Risks: JSON printing in tests — capture stdout via `contextlib.redirect_stdout`.
+- Acceptance: `python3 -m unittest -v` passes, new tests cover the three assertions.
+
+**Task 4 — Review** (review: cheap-review)
+- Objective: verify spec compliance (single JSON object, nothing else on stdout, exit code, signature stability, stdlib-only, Python 3.10).
+- Files: diff of Task 2/3.
+- Risks: reviewer may miss the "nothing else on stdout" requirement.
+- Acceptance: reviewer approves or returns findings to cheap-code.
+
+**Task 5 — Final verification** (impl/orchestrator)
+- Objective: run full suite + smoke test with a temp dir; confirm human mode unchanged.
+- Acceptance: `python3 -m unittest -v` green; `--json` output parses; dry-run with `--json` copies nothing.
+
+Notes: DESIGN.md (daemon v2) is out of scope for GOAL.md — do not implement it. `incremental.py` has unrelated bugs (mutable default arg, `collect_stale` skips index 0) but the GOAL does not authorize fixing them; flag only.
+/Users/sebastien.mendez/code_projects/IA-tooling/ai-model-bench/harness/run-eval-v5.sh: line 110: 41591 Terminated: 15          sleep 300
+/Users/sebastien.mendez/code_projects/IA-tooling/ai-model-bench/harness/run-eval-v5.sh: line 119: 41592 Terminated: 15          sleep "$TIMEOUT_SECS"
+final report captured: /var/folders/k0/m1pgz3y90k34xd8h1b4tdkqw0000gp/T//bench-v3-legacy-41538/final-report.md (session eval-2026-12-09-T1-fireworks-ai-accounts-fireworks-models-inkling-2-mini-low-o-inklingmini-efforts-2026-12-09-a1)
+run dir: /var/folders/k0/m1pgz3y90k34xd8h1b4tdkqw0000gp/T//bench-v3-legacy-41538 (cost/tokens: sqlite3 ~/.local/share/opencode/opencode.db, session title eval-2026-12-09-T1-fireworks-ai-accounts-fireworks-models-inkling-2-mini-low-o-inklingmini-efforts-2026-12-09-a1)

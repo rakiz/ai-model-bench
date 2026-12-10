@@ -243,6 +243,8 @@ Where a campaign recorded one cost per grid row, that figure is transcribed on e
 | inkling-2-mini | I2 (IV2-RG4) | default | n.t. | 2026-12-04 | evals/2026-12-04/ | $0.052 | n.t. |  |
 | inkling-2-mini | IR (T3) | default | n.t. | 2026-12-04 | evals/2026-12-04/ | $0.052 | n.t. |  |
 | inkling-2-mini | O (T1) | default | n.t. | 2026-12-04 | evals/2026-12-04/ | $0.052 | n.t. |  |
+| inkling-2-mini | O (T1) | low | 2 | 2026-12-09 | evals/2026-12-09/ | $0.0073 | 37.1-38.5 | O 5.38/8 (panel glm+sonnet, spread ≤0.5) — below default 7.5; effort sweep confirms default stays the best O effort |
+| inkling-2-mini | O (T1) | high | 2 | 2026-12-09 | evals/2026-12-09/ | $0.0094 | 40.0-40.1 | O 6.88/8 (panel glm+sonnet, spread ≤0.5) — below default 7.5; high-a1 assumed green baseline |
 | inkling-2-small | D (D1) | high | n.t. | 2026-12-04 | evals/2026-12-04/ | n.t. | n.t. |  |
 | inkling-2-small | D (D1) | max | n.t. | 2026-12-04 | evals/2026-12-04/ | n.t. | n.t. |  |
 | inkling-2-small | DR2 (T4V2) | default | n.t. | 2026-12-04 | evals/2026-12-04/ | $0.082 | n.t. |  |

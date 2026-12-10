@@ -276,7 +276,7 @@ Run the steps in order. A step that fails stops the campaign; do not skip ahead.
    `harness/check-registry.py` must pass.
 10. **Close the campaign when superseded** (manual, no tool yet): append a closing
    line to the status file and keep the campaign file as the record.
-11. **No commit or push without the owner's explicit go on the shown diff.**
+11. **Commit and push follow authorization per RULES R7.**
    Briefs never carry a commit or push instruction. The agent permission rails
    enforce it: push = deny, commit = ask.
 

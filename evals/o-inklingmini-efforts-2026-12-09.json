@@ -1,0 +1,14 @@
+{
+  "id": "o-inklingmini-efforts-2026-12-09",
+  "date": "2026-12-09",
+  "budget_usd": 1.5,
+  "parallelism": 1,
+  "timeout_default": 900,
+  "benches": {
+    "O": { "runner": "run-eval-v5.sh", "task": "T1", "title_token": "T1" }
+  },
+  "arms": [
+    { "bench": "O", "model": "fireworks-ai/accounts/fireworks/models/inkling-2-mini", "variant": "low",  "cap": 0.3, "attempts": 2, "timeout": 900 },
+    { "bench": "O", "model": "fireworks-ai/accounts/fireworks/models/inkling-2-mini", "variant": "high", "cap": 0.3, "attempts": 2, "timeout": 900 }
+  ]
+}

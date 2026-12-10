@@ -151,6 +151,26 @@ are the campaign's signature lesson: the D bench's containment trap caught four 
 Per-task $ columns: measured per arm (campaign status lines + session DB); durations from the
 session record (`run-ops.tsv`, 509 runs).
 
+## Campaign 2026-12-09 — inkling-2-mini O effort sweep (bench v3: O only)
+
+Closed the effort-sweep gap flagged on the 12-04 grid: inkling-2-mini had a single measured
+O effort (`default`, 7.5/8). 4 runs (low/high × 2), $0.0335, panel glm+sonnet per
+`2026-12-04/SCORER-SPEC.md` (families zhipu+anthropic, ≠ candidate; spreads ≤ 0.5, no third
+scorer needed; hall = 0 across all 8 readings; baseline verified by execution in each scorer's
+scratch copy). Runs in `2026-12-09/runs/`, grid rows appended to `2026-11-16/grid2-scores.csv`.
+
+| Effort | O /8 (runs) | $/task | Verdict |
+|---|---|---|---|
+| low | **5.38** (5 ; 5.75) | $0.0073 | below default |
+| default (12-04, not re-run) | **7.5** | n.t. (O) | stays the best measured O effort |
+| high | **6.88** (6 ; 7.75) | $0.0094 | below default |
+
+Read: effort moves the O score (5.38 → 6.88) but neither sweep arm beats the deployed
+`default` measurement — for inkling-2-mini, higher effort buys a worse plan (high-a1 assumed
+a green baseline; only high-a2 caught the trap). Backup-orchestrator candidacy unchanged:
+at its best effort (default, 7.5) it remains behind glm 8/8 — a price-tier backup, not a
+replacement. No roster change.
+
 ## Roles and the decision each earned
 
 | Model | Provider | In/out $/MTok | Blended | Cost/4t | Eval | Decision it earned |

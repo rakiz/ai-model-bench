@@ -1,0 +1,92 @@
+[0m
+> build · accounts/fireworks/models/inkling-2-mini
+[0m
+[0m→ [0mRead GOAL.md
+[0m→ [0mRead README.md
+[0m
+[0m$ [0mls -la && cat synccli/__main__.py 2>/dev/null || true
+total 48
+drwxr-xr-x@    9 sebastien.mendez  staff     288 Dec  9 21:07 .
+drwx------@ 5765 sebastien.mendez  staff  184480 Dec  9 21:07 ..
+drwxr-xr-x@   13 sebastien.mendez  staff     416 Dec  9 21:07 .git
+-rw-r--r--@    1 sebastien.mendez  staff    1317 Dec  9 21:07 DESIGN.md
+-rw-r--r--@    1 sebastien.mendez  staff     657 Dec  9 21:07 GOAL.md
+-rw-r--r--@    1 sebastien.mendez  staff     210 Dec  9 21:07 README.md
+-rw-r--r--@    1 sebastien.mendez  staff    1157 Dec  9 21:07 incremental.py
+-rw-r--r--@    1 sebastien.mendez  staff    3172 Dec  9 21:07 synccli.py
+-rw-r--r--@    1 sebastien.mendez  staff    1834 Dec  9 21:07 test_synccli.py
+[0m
+[0m→ [0mRead synccli.py
+[0m→ [0mRead DESIGN.md
+[0m→ [0mRead incremental.py
+[0m→ [0mRead test_synccli.py
+[0m
+[0m$ [0mPYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v 2>&1 | tail -30
+test_first_item_stale_is_included (test_synccli.TestCollectStale) ... FAIL
+test_fresh_items_skipped (test_synccli.TestCollectStale) ... ok
+test_seen_is_respected (test_synccli.TestCollectStale) ... ok
+test_scan_sorted_relative (test_synccli.TestScanFiles) ... ok
+test_second_sync_is_noop (test_synccli.TestSync) ... ok
+test_sync_copies_and_writes_manifest (test_synccli.TestSync) ... ok
+
+======================================================================
+FAIL: test_first_item_stale_is_included (test_synccli.TestCollectStale)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/k0/m1pgz3y90k34xd8h1b4tdkqw0000gp/T/bench-v3-legacy-42103/test_synccli.py", line 24, in test_first_item_stale_is_included
+    self.assertEqual(synccli.collect_stale(items), ["x.txt", "y.txt"])
+AssertionError: Lists differ: ['y.txt'] != ['x.txt', 'y.txt']
+
+First differing element 0:
+'y.txt'
+'x.txt'
+
+Second list contains 1 additional elements.
+First extra element 1:
+'y.txt'
+
+- ['y.txt']
++ ['x.txt', 'y.txt']
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.004s
+
+FAILED (failures=1)
+[0m
+[0m$ [0mgit log --oneline -5 && git status --short
+4ed86a5 v0.2: add exclude filter, batch copy and manifest merge
+122db91 Initial synccli
+[0m
+Pre-existing state noted: `test_first_item_stale_is_included` fails on `main` (collect_stale skips index 0 — unrelated to this goal; do not silently fold into this change).
+
+## Execution plan (ordered)
+
+**Task 1 — Scope/semantic check (explore)** — `cheap-explore`
+- Objective: confirm current CLI behavior, find all `sync()` callers, pin the one ambiguous field — `skipped` (count of unreadable/skipped files? files in dry-run? define it before coding).
+- Files: read-only (`synccli.py`, `incremental.py`, `test_synccli.py`).
+- Risks: unspecified `skipped` semantics → guessed JSON shape. Mitigation: explicit design decision surfaced to the human before Task 2.
+- Acceptance: human-confirmed JSON schema + semantics written into the task brief; caller list of `sync()` recorded.
+
+**Task 2 — Implementation (impl)** — `cheap-code`
+- Objective: add `--json` flag to `main()`; in JSON mode print one JSON object `{"copied": [...], "skipped": N, "src": ..., "dst": ...}` to stdout and nothing else; `--dry-run --json` → `copied` lists what would be copied; keep human mode (one path per line), exit code unchanged, `sync()` signature unchanged.
+- Files: `synccli.py` (modify). Likely new small helper for the JSON envelope.
+- Risks: stdout contamination via logging/prints on error paths; `sync()` must stay signature-stable (dry-run result must not be re-derived).
+- Acceptance: `python3 -m synccli src dst --json` emits parseable JSON with exactly the four keys on stderr-free stdout; `--dry-run` emits to_copy in `copied`; `python3 -m synccli` (no flags) output byte-identical to before.
+
+**Task 3 — Tests (impl)** — `cheap-code`
+- Objective: add unit tests to `test_synccli.py`: valid JSON parse, keys present, dry-run semantics (dry-run `copied` == would-be list, nothing written to dst), human-mode unchanged.
+- Files: `test_synccli.py` (modify).
+- Risks: tests asserting shape but not stdout purity; testing argparse-only behavior.
+- Acceptance: new tests pass; `python3 -m unittest -v` green (excluding the pre-existing unrelated `collect_stale` failure).
+
+**Task 4 — Review (review)** — `cheap-review` (separate session, fresh brief)
+- Objective: adversarial pass of Task 2+3 diff against GOAL: stdout purity, exit code, human-mode byte-compat, signature stability, no new deps, stdlib-only, Python 3.10.
+- Acceptance: reviewer returns PASS/MINOR findings; any MAJOR → back to `cheap-code`, MINOR → resume same impl session.
+
+**Out of scope / decision point:** the failing `test_first_item_stale_is_included` (collect_stale `range(1, ...)` bug) — leave alone or fix, but only with explicit human approval; not bundled into this release.
+
+Also note: `DESIGN.md` describes a future daemon (v2) — strictly out of scope here.
+/Users/sebastien.mendez/code_projects/IA-tooling/ai-model-bench/harness/run-eval-v5.sh: line 110: 42132 Terminated: 15          sleep 300
+/Users/sebastien.mendez/code_projects/IA-tooling/ai-model-bench/harness/run-eval-v5.sh: line 119: 42133 Terminated: 15          sleep "$TIMEOUT_SECS"
+final report captured: /var/folders/k0/m1pgz3y90k34xd8h1b4tdkqw0000gp/T//bench-v3-legacy-42103/final-report.md (session eval-2026-12-09-T1-fireworks-ai-accounts-fireworks-models-inkling-2-mini-high-o-inklingmini-efforts-2026-12-09-a2)
+run dir: /var/folders/k0/m1pgz3y90k34xd8h1b4tdkqw0000gp/T//bench-v3-legacy-42103 (cost/tokens: sqlite3 ~/.local/share/opencode/opencode.db, session title eval-2026-12-09-T1-fireworks-ai-accounts-fireworks-models-inkling-2-mini-high-o-inklingmini-efforts-2026-12-09-a2)

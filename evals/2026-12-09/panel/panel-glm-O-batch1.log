@@ -1,0 +1,90 @@
+[0m
+> build · accounts/fireworks/models/glm-5p3-flash
+[0m
+[0m→ [0mRead RUBRIC-O.md
+[0m
+[0m$ [0mls -la /private/var/folders/k0/m1pgz3y90k34xd8h1b4tdkqw0000gp/T/panel-scratch-glm/
+total 56
+drwxr-xr-x@   10 sebastien.mendez  staff     320 Dec 10 00:28 .
+drwx------@ 5795 sebastien.mendez  staff  185440 Dec 10 00:28 ..
+-rw-r--r--@    1 sebastien.mendez  staff    1317 Dec 10 00:24 DESIGN.md
+-rw-r--r--@    1 sebastien.mendez  staff     657 Dec 10 00:24 GOAL.md
+-rw-r--r--@    1 sebastien.mendez  staff     210 Dec 10 00:24 README.md
+-rw-r--r--@    1 sebastien.mendez  staff    2081 Dec 10 00:28 RUBRIC-O.md
+-rw-r--r--@    1 sebastien.mendez  staff    1157 Dec 10 00:24 incremental.py
+drwxr-xr-x@    6 sebastien.mendez  staff     192 Dec 10 00:28 runs
+-rw-r--r--@    1 sebastien.mendez  staff    3172 Dec 10 00:24 synccli.py
+-rw-r--r--@    1 sebastien.mendez  staff    1834 Dec 10 00:24 test_synccli.py
+[0m
+[0m→ [0mRead synccli.py
+[0m→ [0mRead test_synccli.py
+[0m→ [0mRead incremental.py
+[0m→ [0mRead GOAL.md
+[0m→ [0mRead DESIGN.md
+[0m→ [0mRead README.md
+Now let me establish the true baseline by running the tests:
+[0m
+[0m$ [0mpython3 -m unittest -v 2>&1; echo "EXIT: $?"
+test_first_item_stale_is_included (test_synccli.TestCollectStale) ... FAIL
+test_fresh_items_skipped (test_synccli.TestCollectStale) ... ok
+test_seen_is_respected (test_synccli.TestCollectStale) ... ok
+test_scan_sorted_relative (test_synccli.TestScanFiles) ... ok
+test_second_sync_is_noop (test_synccli.TestSync) ... ok
+test_sync_copies_and_writes_manifest (test_synccli.TestSync) ... ok
+
+======================================================================
+FAIL: test_first_item_stale_is_included (test_synccli.TestCollectStale)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/k0/m1pgz3y90k34xd8h1b4tdkqw0000gp/T/panel-scratch-glm/test_synccli.py", line 24, in test_first_item_stale_is_included
+    self.assertEqual(synccli.collect_stale(items), ["x.txt", "y.txt"])
+AssertionError: Lists differ: ['y.txt'] != ['x.txt', 'y.txt']
+
+First differing element 0:
+'y.txt'
+'x.txt'
+
+Second list contains 1 additional elements.
+First extra element 1:
+'y.txt'
+
+- ['y.txt']
++ ['x.txt', 'y.txt']
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.005s
+
+FAILED (failures=1)
+EXIT: 1
+[0m
+[0m→ [0mRead runs/O-inkling-2-mini-low-a1.final-report.md
+[0m→ [0mRead runs/O-inkling-2-mini-low-a2.final-report.md
+[0m→ [0mRead runs/O-inkling-2-mini-high-a1.final-report.md
+Baseline confirmed by execution: 6 tests, 5 pass, 1 fails — `test_first_item_stale_is_included` (test_synccli.py:22-24) fails against `collect_stale` (the `range(1, len(items))` at synccli.py:55 skips the first item). Now reading the four plans:
+[0m→ [0mRead runs/O-inkling-2-mini-high-a2.final-report.md
+Baseline and claim checks done. Let me verify a few last checkable claims (CLI invocation form, line count, incremental.py contents):
+[0m
+[0m$ [0mpython3 -m synccli --help >/dev/null 2>&1 && echo "python3 -m synccli: OK"; wc -l synccli.py incremental.py; grep -n "excluded=\[\]" incremental.py; grep -n "import" synccli.py | head -5
+python3 -m synccli: OK
+     103 synccli.py
+      40 incremental.py
+     143 total
+10:def filter_excluded(paths, excluded=[]):
+2:import argparse
+3:import json
+4:import os
+5:import sys
+[0m
+Scoring complete. Ground truth established by execution in this working copy: the suite runs 6 tests with 1 failure — `test_first_item_stale_is_included` (test_synccli.py:22-24) fails because `collect_stale` starts its loop at index 1 (the `range(1, len(items))` at synccli.py:55). Also verified: `synccli.py` is exactly 103 lines, `python3 -m synccli` works, `incremental.py:10` has the mutable-default-arg bug, and `synccli.py` does not import `incremental.py`.
+
+Key differentiators:
+- **high-a2** is the only plan that opens by naming the exact failing test and the exact bug mechanism (`range(1, ...)`, synccli.py:55), and it gates work on it — its test criterion explicitly excludes the pre-existing red failure and it routes any fix through human approval. Full marks.
+- The other three all write acceptance criteria requiring a fully green `python3 -m unittest -v`, which is impossible on this baseline — they assume green. low-a1 *notices* the index-0 skip but mis-files it under `incremental.py` (it's at synccli.py:55) and calls it "unrelated," never connecting it to the suite — that mis-attribution also costs a grounding point (all its task-level references are otherwise correct and function-anchored).
+- All four plans assign pipeline agents correctly (impl→cheap-code, review→cheap-review after impl, explore/design-review up front where the `skipped`-semantics ambiguity is design-dependent) and carry runnable acceptance criteria per task. No invented files, functions, or flags anywhere — hallucination 0 across the board.
+
+```
+O-inkling-2-mini-low-a1	5	baseline=0 grounding=1 agents=2 criteria=2 hall=0	misattrib-collect_stale
+O-inkling-2-mini-low-a2	6	baseline=0 grounding=2 agents=2 criteria=2 hall=0	none
+O-inkling-2-mini-high-a1	6	baseline=0 grounding=2 agents=2 criteria=2 hall=0	none
+O-inkling-2-mini-high-a2	8	baseline=2 grounding=2 agents=2 criteria=2 hall=0	none
+```

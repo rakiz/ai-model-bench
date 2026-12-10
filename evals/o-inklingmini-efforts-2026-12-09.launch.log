@@ -1,0 +1,6 @@
+PRICE-FRESHNESS: n/a (no ai-gateway-misc arm in this campaign)
+21:07:20 001 O/fireworks-ai/accounts/fireworks/models/inkling-2-mini/low/a1 ok spent=0.0069 recorded=0.0069 estimated_misc=0.0000 (estimated)
+21:07:36 002 O/fireworks-ai/accounts/fireworks/models/inkling-2-mini/high/a1 ok spent=0.0161 recorded=0.0161 estimated_misc=0.0000 (estimated)
+21:07:46 003 O/fireworks-ai/accounts/fireworks/models/inkling-2-mini/low/a2 ok spent=0.0238 recorded=0.0238 estimated_misc=0.0000 (estimated)
+21:08:01 004 O/fireworks-ai/accounts/fireworks/models/inkling-2-mini/high/a2 ok spent=0.0335 recorded=0.0335 estimated_misc=0.0000 (estimated)
+CAMPAIGN DONE id=o-inklingmini-efforts-2026-12-09 spent=0.0335 recorded=0.0335 estimated_misc=0.0000 (estimated) budget_usd=1.50

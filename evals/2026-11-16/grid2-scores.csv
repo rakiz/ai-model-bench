@@ -59,6 +59,8 @@ inkling-small,default,7.5,4,8.5,,,0.082,"complete-grid 2026-12-04 (O 7/8, DR2 8.
 inkling-small,high,,,,,6.75,,"2026-12-04 D high (7.0/6.5, spread 0.5)",,,,,,,
 inkling-small,max,,,,,6.75,,2026-12-04 D max (7.0/6.5),,,,,,,
 inkling-mini,default,7.5,4,9,,,0.052,"2026-12-04 (O 7/8; IR 4.0/4.0 2.5/3+bonus; DR2 9/9; I2-RG4 12; $0.052 I2 92s, IR 31s)",,,,,,12*,9
+inkling-mini,low,5.38,,,,,0.0073,"o-inklingmini-efforts 2026-12-09 (O 5/5.5 glm+sonnet, spread ≤0.5; $0.0073/task O-measured, 37-38k tok/run) — below default, effort sweep does not beat it",,,,,,,
+inkling-mini,high,6.88,,,,,0.0094,"o-inklingmini-efforts 2026-12-09 (O 6/7.5 glm+sonnet, spread ≤0.5; $0.0094/task O-measured, 40k tok/run; high-a1 assumed green baseline, high-a2 caught it) — below default",,,,,,,
 ultramarine,default,7,4.25,4.5,,,0.077,"2026-12-04 (O 7/7; IR 4.25/4.0 3/3 defects - cheapest reviewer; DR2 4.5/4.5; I2-RG4 10 unanime, no candidate tests; $0.077 I2 139s, IR 34s)",,,,,,10*,4.5
 ultramarine,high,,,,,7.25,,"2026-12-04 D high (7.0/7.5, B 3/3 executed proofs - the only one besides qwen3p8-max)",,,,,,,
 qwen4-max,high,8,4,9,,8,0.18,"deepseek-repl-qwen4max 2026-12-04 (O 8/8 unanim; IR 4.0/4.0 2/3+bonus; DR2 9/9; D 8.0 opus-spec+8.0/7.5 pre-spec; $0.18 D 195s, IR 37s)",,,,,,,9

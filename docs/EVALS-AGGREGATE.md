@@ -169,7 +169,7 @@ Read: effort moves the O score (5.38 → 6.88) but neither sweep arm beats the d
 `default` measurement — for inkling-2-mini, higher effort buys a worse plan (high-a1 assumed
 a green baseline; only high-a2 caught the trap). Backup-orchestrator candidacy unchanged:
 at its best effort (default, 7.5) it remains behind glm 8/8 — a price-tier backup, not a
-replacement. No roster change.
+replacement. No selection change.
 
 ## Roles and the decision each earned
 
